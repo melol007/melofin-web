@@ -33,6 +33,7 @@ const TOOLS = [
   },
   {
     path: '/ap-match',
+    ready: true,
     name: 'AP Three-Way Match',
     input: 'XML, CSV e OFX',
     text: 'Compra, contas a pagar e extrato comparados, com divergências e status.',
