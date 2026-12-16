@@ -1,11 +1,11 @@
 :root {
   /* Neutros (grafite da logo sobre off-white) */
-  --color-bg: #fafaf8;
+  --color-bg: #f8fafc;
   --color-surface: #ffffff;
-  --color-surface-muted: #f2f2ef;
+  --color-surface-muted: #f1f5f9;
   --color-text: #09090b;
   --color-muted: #52525b;
-  --color-border: #e4e4e0;
+  --color-border: #e2e8f0;
   --color-border-strong: #8a8a84;
 
   /* Acento teal */
@@ -23,8 +23,8 @@
   --color-info-soft: #e8f0f8;
 
   /* Tipografia */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
   --text-sm: 0.875rem;
   --text-lg: 1.125rem;
   --text-xl: 1.5rem;
@@ -40,8 +40,8 @@
   --space-12: 3rem;
   --space-16: 4rem;
   --radius: 8px;
-  --shadow-sm: 0 1px 2px rgb(9 9 11 / 0.06);
-  --shadow-md: 0 8px 24px rgb(9 9 11 / 0.08);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -4px rgb(15 23 42 / 0.06);
+  --shadow-md: 0 2px 4px rgb(0 0 0 / 0.04), 0 16px 32px -8px rgb(15 23 42 / 0.12);
   --container: 72rem;
 
   color-scheme: light;
@@ -54,7 +54,20 @@ body {
   min-width: 360px;
   background: var(--color-bg);
   color: var(--color-text);
-  font: 16px/1.6 var(--font-sans);
+  font: 500 16px/1.6 var(--font-sans); /* 500 é o menor peso carregado */
+}
+
+/* Grade pontilhada no topo da página, atrás do conteúdo. */
+body::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40rem;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(#000, transparent);
 }
 
 h1, h2, h3 {
@@ -150,6 +163,31 @@ h1, h2, h3 {
   cursor: pointer;
 }
 :where(form details > p) { margin: var(--space-4) 0 0; }
+
+h1 { font-weight: 800; }
+h2, h3 { font-weight: 700; }
+
+/* Valores, hashes e códigos em fonte monoespaçada. */
+code, dl dd, main td[class*='_numeric_'], [aria-label='Cotações'] li span {
+  font-family: var(--font-mono);
+}
+
+/* Cards de resumo dos resultados. */
+main dl > div { box-shadow: var(--shadow-sm); }
+
+/* Faixa de cotações escura: redefine os tokens só dentro dela. */
+[aria-label='Cotações'] > div {
+  --color-surface: #09090b;
+  --color-surface-muted: #27272a;
+  --color-text: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-border: #27272a;
+  --color-accent: #5eead4;
+  color: var(--color-text);
+}
+[aria-label='Cotações'] li strong { font-weight: 500; } /* evita negrito sintético */
+[aria-label='Cotações'] [class*='_up_'] { color: #4ade80; }
+[aria-label='Cotações'] [class*='_down_'] { color: #f87171; }
 
 a { color: var(--color-accent); }
 a:hover { color: var(--color-accent-hover); }
