@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AppShell } from './components/AppShell.tsx'
 import { LinkedInToast } from './components/LinkedInToast.tsx'
+import { FiscalXml } from './pages/FiscalXml.tsx'
 import { Home } from './pages/Home.tsx'
 
 const PAGES: Record<string, { title: string; summary: string }> = {
@@ -51,6 +52,7 @@ function usePath() {
 
 export default function App() {
   const [path, navigate] = usePath()
+  const [usedTool, setUsedTool] = useState(false)
   const page = Object.hasOwn(PAGES, path) ? PAGES[path] : undefined
   const title = page?.title ?? 'Página não encontrada'
 
@@ -62,6 +64,8 @@ export default function App() {
     <AppShell pathname={path} onNavigate={navigate}>
       {path === '/' ? (
         <Home onNavigate={navigate} />
+      ) : path === '/fiscal' ? (
+        <FiscalXml onUsed={() => setUsedTool(true)} />
       ) : (
         <>
           <h1>{title}</h1>
@@ -69,7 +73,7 @@ export default function App() {
           {page && <p style={{ color: 'var(--color-muted)' }}>Em desenvolvimento.</p>}
         </>
       )}
-      <LinkedInToast />
+      <LinkedInToast engaged={usedTool} />
     </AppShell>
   )
 }
