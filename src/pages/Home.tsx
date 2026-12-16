@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { MouseEvent } from 'react'
 import { MarketTicker } from '../components/MarketTicker.tsx'
 import styles from './Home.module.css'
@@ -5,40 +6,117 @@ import styles from './Home.module.css'
 const TOOLS = [
   {
     path: '/fiscal',
-    ready: true,
     name: 'Fiscal XML Inspector',
-    input: 'XML ou ZIP',
-    text: 'Resumo do documento, tabela de itens e achados por severidade em NF-e.',
+    icon: 'M6 3h8l4 4v14H6zM14 3v4h4M9 13l-2 2 2 2M15 13l2 2-2 2',
+    inputs: ['XML', 'ZIP'],
+    outputs: ['Resumo', 'Achados', 'CSV'],
+    text: 'Resumo do documento e achados que pedem revisão humana em NF-e.',
   },
   {
     path: '/rtc',
-    ready: true,
     name: 'RTC Readiness',
-    input: 'XML',
-    text: 'Campos IBS, CBS e IS, regras aplicadas com fonte e itens para revisão humana.',
+    icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+    inputs: ['XML'],
+    outputs: ['Alertas', 'Fonte da regra', 'CSV'],
+    text: 'Presença do grupo IBSCBS, regra aplicada com fonte e itens para revisão humana.',
   },
   {
     path: '/conciliacao',
-    ready: true,
     name: 'Conciliação OFX + CSV',
-    input: 'OFX e CSV',
+    icon: 'M4 8h13l-3-3M20 16H7l3 3',
+    inputs: ['OFX', 'CSV'],
+    outputs: ['Conciliados', 'Exceções', 'CSV'],
     text: 'Cruzamento de extrato e planilha, com totais, conciliados e exceções.',
   },
   {
     path: '/auditoria',
-    ready: true,
     name: 'Audit Lens',
-    input: 'CSV',
+    icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 12v-2M11 12V8M14 12v-1',
+    inputs: ['CSV'],
+    outputs: ['Sinais', 'Amostra', 'Workpaper'],
     text: 'Amostra reproduzível por seed, testes estatísticos e exportação do workpaper.',
   },
   {
     path: '/ap-match',
-    ready: true,
     name: 'AP Three-Way Match',
-    input: 'XML, CSV e OFX',
+    icon: 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5',
+    inputs: ['XML', 'CSV', 'OFX'],
+    outputs: ['Status', 'Divergências', 'CSV'],
     text: 'Compra, contas a pagar e extrato comparados, com divergências e status.',
   },
 ]
+
+// Exemplos ilustrativos, com dados fictícios, no formato que as ferramentas devolvem.
+const PREVIEWS = [
+  {
+    tab: 'Auditoria',
+    file: 'lancamentos-ficticios.csv',
+    summary: '15 linhas analisadas · 1 rejeitada',
+    rows: [
+      { tone: 'danger', badge: 'Revisar', title: 'Lançamentos idênticos', detail: 'Linhas 15 e 16' },
+      { tone: 'warning', badge: 'Atípico', title: 'Valor muito acima da mediana', detail: 'Linha 14' },
+      { tone: 'info', badge: 'Sinal', title: 'Lançamento em fim de semana', detail: '4 linhas' },
+    ],
+  },
+  {
+    tab: 'Fiscal / RTC',
+    file: 'nfe-ficticia.xml',
+    summary: 'NF-e 123 · data de referência 01/12/2026',
+    rows: [
+      { tone: 'warning', badge: 'Revisão humana', title: 'Grupo IBSCBS ausente', detail: 'Item 1' },
+      { tone: 'info', badge: 'Fonte', title: 'Regra versionada', detail: 'NT 2025.002-RTC' },
+    ],
+  },
+  {
+    tab: 'AP Match',
+    file: 'nota.xml + contas.csv + extrato.ofx',
+    summary: '1 nota · 2 títulos · 2 exceções',
+    rows: [
+      { tone: 'ok', badge: 'Pago', title: 'NF 123 confere com o título', detail: 'R$ 150,00' },
+      { tone: 'warning', badge: 'Sem nota', title: 'Título sem XML', detail: 'CSV linha 3' },
+      { tone: 'danger', badge: 'Sem título', title: 'Pagamento não relacionado', detail: 'R$ 33,00' },
+    ],
+  },
+]
+
+function Preview() {
+  const [active, setActive] = useState(0)
+  const preview = PREVIEWS[active]
+
+  return (
+    <div className={styles.preview}>
+      <div className={styles.previewHead}>
+        <span>Exemplo de triagem</span>
+        <span className={styles.fake}>Dados fictícios</span>
+      </div>
+      <div className={styles.tabs} role="group" aria-label="Escolher exemplo">
+        {PREVIEWS.map((item, index) => (
+          <button
+            key={item.tab}
+            type="button"
+            aria-pressed={index === active}
+            onClick={() => setActive(index)}
+          >
+            {item.tab}
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        <p className={styles.file}>{preview.file}</p>
+        <p className={styles.summary}>{preview.summary}</p>
+        <ul>
+          {preview.rows.map((row) => (
+            <li key={row.title}>
+              <span className={`${styles.badge} ${styles[row.tone]}`}>{row.badge}</span>
+              <strong>{row.title}</strong>
+              <small>{row.detail}</small>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
 
 const FLOW = [
   { title: 'Arquivo', text: 'Você envia XML, CSV ou OFX para a API.' },
@@ -60,40 +138,61 @@ export function Home({ onNavigate }: Props) {
 
   return (
     <div className={styles.page}>
-      <section className={styles.hero}>
-        <p className={styles.eyebrow}>MeloFin Tech</p>
-        <h1>Um laboratório de ferramentas para finanças e fiscal brasileiro.</h1>
-        <p className={styles.lead}>
-          Experimentos de controladoria, FP&amp;A, auditoria e TaxTech, com código aberto e API
-          documentada.
-        </p>
-        <p className={styles.actions}>
-          <a className={styles.primary} href="#ferramentas">
-            Ver ferramentas
-          </a>
-          <a href="https://api.melofin.tech/docs" target="_blank" rel="noreferrer">
-            Documentação da API
-          </a>
-        </p>
-      </section>
-
       <MarketTicker />
+
+      <section className={styles.hero}>
+        <div>
+          <p className={styles.status}>
+            <span aria-hidden="true" /> 5 ferramentas disponíveis · projeto educacional
+          </p>
+          <h1>Um laboratório de ferramentas para finanças e fiscal brasileiro.</h1>
+          <p className={styles.lead}>
+            Experimentos de controladoria, FP&amp;A, auditoria e TaxTech, com código aberto e API
+            documentada.
+          </p>
+          <p className={styles.actions}>
+            <a className={styles.primary} href="#ferramentas">
+              Ver ferramentas
+            </a>
+            <a
+              className={styles.secondary}
+              href="https://api.melofin.tech/docs"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Documentação da API
+            </a>
+          </p>
+        </div>
+        <Preview />
+      </section>
 
       <section id="ferramentas" aria-labelledby="titulo-ferramentas">
         <h2 id="titulo-ferramentas">Ferramentas</h2>
         <ul className={styles.tools}>
           {TOOLS.map((tool) => (
             <li key={tool.path} className={styles.card}>
-              <p className={styles.input}>{tool.input}</p>
+              <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+                <path d={tool.icon} />
+              </svg>
               <h3>
                 <a href={tool.path} onClick={(event) => go(event, tool.path)}>
                   {tool.name}
                 </a>
               </h3>
               <p>{tool.text}</p>
-              <span className={tool.ready ? styles.ready : styles.status}>
-                {tool.ready ? 'Disponível' : 'Em desenvolvimento'}
-              </span>
+              <dl className={styles.io}>
+                <dt>Entra</dt>
+                {tool.inputs.map((item) => (
+                  <dd key={item}>{item}</dd>
+                ))}
+              </dl>
+              <dl className={`${styles.io} ${styles.out}`}>
+                <dt>Sai</dt>
+                {tool.outputs.map((item) => (
+                  <dd key={item}>{item}</dd>
+                ))}
+              </dl>
             </li>
           ))}
         </ul>
