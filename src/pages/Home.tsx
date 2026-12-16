@@ -187,6 +187,29 @@ const SAMPLE_RESPONSE = `{
   "sefaz_authorization": "not_checked"
 }`
 
+const SKILLS_URL = 'https://github.com/melol007/melofin-skills'
+
+const SKILLS = [
+  {
+    name: 'melofin-auditor',
+    badge: 'Auditoria e Fiscal',
+    icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+    text: 'Conecta o Claude à api.melofin.tech para triagem fiscal e conciliações, e organiza o resultado em um workpaper de revisão.',
+    features: ['NF-e, IBS/CBS, OFX e razão', 'Pede autorização antes de enviar arquivos', 'Achados com critério, condição e causa'],
+    command: '/melofin-auditor',
+    example: 'Concilie extrato.ofx com razao.csv',
+  },
+  {
+    name: 'melofin-tax-tutor',
+    badge: 'Treinador Tributário',
+    icon: 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6',
+    text: 'Treino prático de Reforma Tributária (LC 214/2025) e contabilidade tributária, com a linha do tempo de 2026 a 2033.',
+    features: ['Casos de empresa com memória de cálculo', 'Lançamentos a débito e crédito', 'Simulados e flashcards'],
+    command: '/melofin-tax-tutor',
+    example: 'Simulado de 5 questões sobre CTN',
+  },
+]
+
 type Props = { onNavigate: (path: string) => void }
 
 export function Home({ onNavigate }: Props) {
@@ -264,6 +287,49 @@ export function Home({ onNavigate }: Props) {
         </ul>
       </section>
 
+      <section id="claude-skills" aria-labelledby="titulo-skills">
+        <h2 id="titulo-skills">Claude Skills da MeloFin Tech</h2>
+        <p className={styles.skillsLead}>
+          Skills são pacotes de instruções e referências que ensinam o Claude a executar uma tarefa
+          sempre do mesmo jeito. Instale a pasta no Claude Code ou envie no Claude.ai e chame pelo
+          nome.
+        </p>
+        <ul className={styles.skillCards}>
+          {SKILLS.map((skill) => (
+            <li key={skill.name} className={styles.skillCard}>
+              <div className={styles.skillHead}>
+                <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={skill.icon} />
+                </svg>
+                <span className={styles.skillBadge}>{skill.badge}</span>
+              </div>
+              <h3>{skill.name}</h3>
+              <p>{skill.text}</p>
+              <ul className={styles.skillFeatures}>
+                {skill.features.map((feature) => (
+                  <li key={feature}>{feature}</li>
+                ))}
+              </ul>
+              <pre className={styles.command}>
+                <code>
+                  <b>{skill.command}</b> {skill.example}
+                </code>
+              </pre>
+            </li>
+          ))}
+        </ul>
+        <p className={styles.actions}>
+          <a
+            className={styles.primary}
+            href={SKILLS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Acessar e baixar no GitHub
+          </a>
+        </p>
+      </section>
+
       <section aria-labelledby="titulo-api">
         <h2 id="titulo-api">API REST &amp; Claude Skills</h2>
         <div className={styles.api}>
@@ -291,11 +357,9 @@ export function Home({ onNavigate }: Props) {
               </a>
               <a
                 className={styles.secondary}
-                href="https://github.com/melol007/melofin-skills"
-                target="_blank"
-                rel="noreferrer"
+                href="#claude-skills"
               >
-                Claude Skills (em breve)
+                Conhecer as Claude Skills
               </a>
             </p>
           </div>
@@ -332,10 +396,13 @@ export function Home({ onNavigate }: Props) {
           Código no GitHub:{' '}
           <a href="https://github.com/melol007/melofin-api" target="_blank" rel="noreferrer">
             melofin-api
-          </a>{' '}
-          e{' '}
+          </a>,{' '}
           <a href="https://github.com/melol007/melofin-web" target="_blank" rel="noreferrer">
             melofin-web
+          </a>{' '}
+          e{' '}
+          <a href={SKILLS_URL} target="_blank" rel="noopener noreferrer">
+            melofin-skills
           </a>
           .
         </p>

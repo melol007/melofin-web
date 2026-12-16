@@ -465,3 +465,68 @@
   font-size: 0.8125rem;
   line-height: 1.7;
 }
+
+.page .skillsLead {
+  color: var(--color-muted);
+  max-width: 68ch;
+  margin-bottom: var(--space-6);
+}
+.skillCards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 48rem) {
+  .skillCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.skillCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid #e4e4e7;
+  border-top: 3px solid #0f5e59;
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+}
+.skillHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.skillBadge {
+  padding: 2px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  background: #0f5e59;
+  border-radius: 999px;
+}
+.skillCard h3 {
+  font: 700 var(--text-lg) var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.skillCard > p { color: var(--color-muted); }
+.skillFeatures {
+  flex: 1;
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: var(--text-sm);
+}
+.skillFeatures li::marker { color: #0f5e59; }
+.command {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font: var(--text-sm)/1.6 var(--font-mono);
+  white-space: pre-wrap;
+  color: #e2e8f0;
+  background: #0f172a;
+  border-radius: var(--radius);
+}
+.command b { color: #5eead4; }

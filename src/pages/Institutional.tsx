@@ -39,6 +39,11 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
           </a>
         </li>
         <li>
+          <a href="https://github.com/melol007/melofin-skills" {...external}>
+            Claude Skills (melofin-skills)
+          </a>
+        </li>
+        <li>
           <a href="https://www.linkedin.com/in/lucasmelo-jose/" {...external}>
             LinkedIn
           </a>

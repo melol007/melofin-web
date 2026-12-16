@@ -24,9 +24,9 @@ const SKILLS_URL = 'https://github.com/melol007/melofin-skills'
 
 const RESOURCES = [
   { href: 'https://api.melofin.tech/docs', label: 'Documentação da API' },
-  { href: 'https://github.com/melol007/melofin-api', label: 'GitHub da API' },
-  { href: 'https://github.com/melol007/melofin-web', label: 'GitHub do site' },
-  { href: SKILLS_URL, label: 'Claude Skills' },
+  { href: 'https://github.com/melol007/melofin-api', label: 'GitHub: melofin-api' },
+  { href: 'https://github.com/melol007/melofin-web', label: 'GitHub: melofin-web' },
+  { href: SKILLS_URL, label: 'GitHub: melofin-skills' },
 ]
 
 const CONTACTS = [
@@ -35,7 +35,7 @@ const CONTACTS = [
   { href: 'mailto:lucasmelomj4@gmail.com', label: 'lucasmelomj4@gmail.com' },
 ]
 
-const external = { target: '_blank', rel: 'noreferrer' }
+const external = { target: '_blank', rel: 'noopener noreferrer' }
 
 type Props = {
   pathname: string
