@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react'
+import { MarketTicker } from '../components/MarketTicker.tsx'
 import styles from './Home.module.css'
 
 const TOOLS = [
@@ -70,6 +71,8 @@ export function Home({ onNavigate }: Props) {
           </a>
         </p>
       </section>
+
+      <MarketTicker />
 
       <section id="ferramentas" aria-labelledby="titulo-ferramentas">
         <h2 id="titulo-ferramentas">Ferramentas</h2>
