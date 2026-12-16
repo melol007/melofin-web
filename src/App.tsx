@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AppShell } from './components/AppShell.tsx'
+import { LinkedInToast } from './components/LinkedInToast.tsx'
+import { Home } from './pages/Home.tsx'
 
 const PAGES: Record<string, { title: string; summary: string }> = {
   '/': {
@@ -58,9 +60,16 @@ export default function App() {
 
   return (
     <AppShell pathname={path} onNavigate={navigate}>
-      <h1>{title}</h1>
-      <p>{page?.summary ?? 'O endereço informado não existe. Use o menu para continuar.'}</p>
-      {page && <p style={{ color: 'var(--color-muted)' }}>Em desenvolvimento.</p>}
+      {path === '/' ? (
+        <Home onNavigate={navigate} />
+      ) : (
+        <>
+          <h1>{title}</h1>
+          <p>{page?.summary ?? 'O endereço informado não existe. Use o menu para continuar.'}</p>
+          {page && <p style={{ color: 'var(--color-muted)' }}>Em desenvolvimento.</p>}
+        </>
+      )}
+      <LinkedInToast />
     </AppShell>
   )
 }
