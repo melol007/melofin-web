@@ -1,0 +1,75 @@
+.field { min-width: 0; }
+
+.zone {
+  position: relative;
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius);
+}
+.zone:hover,
+.dragging {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.zone:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Invisível, mas continua focável pelo teclado (Enter/Espaço abrem o seletor). */
+.input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.zone label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  cursor: pointer;
+}
+/* O rótulo cobre a área inteira. */
+.zone label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.input:disabled + label { cursor: not-allowed; }
+.zone:has(.input:disabled) { opacity: 0.6; }
+
+.zone p {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+.selected span { overflow-wrap: anywhere; }
+.selected button {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font: inherit;
+  background: none;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.error {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+}
+.error:empty { margin: 0; }
