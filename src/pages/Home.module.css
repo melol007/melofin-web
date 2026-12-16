@@ -56,12 +56,54 @@
   border: 1px solid #e4e4e7;
   border-radius: 999px;
 }
-.status span {
+.pulse {
+  display: inline-block;
   flex-shrink: 0;
   width: 6px;
   height: 6px;
-  background: var(--color-accent);
+  background: #10b981;
   border-radius: 999px;
+  animation: pulse 2.4s ease-out infinite;
+}
+.host .pulse { margin-right: 6px; vertical-align: middle; }
+@keyframes pulse {
+  from { box-shadow: 0 0 0 0 rgb(16 185 129 / 0.55); }
+  70%, to { box-shadow: 0 0 0 6px rgb(16 185 129 / 0); }
+}
+
+/* Brilho difuso atrás do painel escuro. */
+.previewWrap {
+  position: relative;
+  isolation: isolate;
+}
+.previewWrap::before {
+  content: '';
+  position: absolute;
+  inset: -48px -16px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(16 185 129 / 0.28), rgb(20 184 166 / 0.12) 60%, transparent);
+  filter: blur(24px);
+}
+
+/* Entrada em cascata. "backwards" libera o transform do hover ao terminar. */
+.hero h1,
+.lead,
+.actions,
+.previewWrap,
+.card {
+  animation: fade-up 0.5s ease-out backwards;
+}
+.lead { animation-delay: 0.08s; }
+.actions { animation-delay: 0.16s; }
+.previewWrap { animation-delay: 0.24s; }
+.card:nth-child(1) { animation-delay: 0.28s; }
+.card:nth-child(2) { animation-delay: 0.34s; }
+.card:nth-child(3) { animation-delay: 0.4s; }
+.card:nth-child(4) { animation-delay: 0.46s; }
+.card:nth-child(5) { animation-delay: 0.52s; }
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
 }
 
 .lead {
@@ -247,6 +289,32 @@
 .card:focus-within {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+/* Linha em gradiente na borda superior. */
+.card::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: 12px;
+  left: 12px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #0f5e59, #10b981, transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.card:hover::before,
+.card:focus-within::before { opacity: 1; }
+.arrow {
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-6);
+  color: var(--color-muted);
+  transition: transform 0.2s, color 0.2s;
+}
+.card:hover .arrow,
+.card:focus-within .arrow {
+  color: #0f5e59;
+  transform: translateX(4px);
 }
 .icon {
   width: 40px;

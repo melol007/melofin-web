@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { MarketTicker } from '../components/MarketTicker.tsx'
 import styles from './Home.module.css'
@@ -79,48 +79,76 @@ const PREVIEWS = [
   },
 ]
 
+const URL_HEALTH = `${import.meta.env.VITE_API_BASE_URL ?? ''}/healthz`
+
+/** "online" só aparece depois que a API responde de fato. */
+function useApiStatus() {
+  const [status, setStatus] = useState<'verificando' | 'online' | 'indisponível'>('verificando')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch(URL_HEALTH, {
+      // 75 s cobre o cold start do Render
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(75_000)]),
+    })
+      .then((response) => setStatus(response.ok ? 'online' : 'indisponível'))
+      .catch(() => {
+        if (!controller.signal.aborted) setStatus('indisponível')
+      })
+    return () => controller.abort()
+  }, [])
+
+  return status
+}
+
 function Preview() {
+  const api = useApiStatus()
   const [active, setActive] = useState(0)
   const preview = PREVIEWS[active]
 
   return (
-    <div className={styles.preview}>
-      <div className={styles.windowBar}>
-        <span className={styles.dots} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className={styles.host}>api.melofin.tech</span>
-      </div>
-      <div className={styles.previewHead}>
-        <span>Exemplo de triagem</span>
-        <span className={styles.fake}>Dados fictícios</span>
-      </div>
-      <div className={styles.tabs} role="group" aria-label="Escolher exemplo">
-        {PREVIEWS.map((item, index) => (
-          <button
-            key={item.tab}
-            type="button"
-            aria-pressed={index === active}
-            onClick={() => setActive(index)}
-          >
-            {item.tab}
-          </button>
-        ))}
-      </div>
-      <div aria-live="polite">
-        <p className={styles.file}>{preview.file}</p>
-        <p className={styles.summary}>{preview.summary}</p>
-        <ul>
-          {preview.rows.map((row) => (
-            <li key={row.title}>
-              <span className={`${styles.badge} ${styles[row.tone]}`}>{row.badge}</span>
-              <strong>{row.title}</strong>
-              <small>{row.detail}</small>
-            </li>
+    <div className={styles.previewWrap}>
+      <div className={styles.preview}>
+        <div className={styles.windowBar}>
+          <span className={styles.dots} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className={styles.host}>
+            {api === 'online' && <span className={styles.pulse} aria-hidden="true" />}
+            api.melofin.tech · {api}
+          </span>
+        </div>
+        <div className={styles.previewHead}>
+          <span>Exemplo de triagem</span>
+          <span className={styles.fake}>Dados fictícios</span>
+        </div>
+        <div className={styles.tabs} role="group" aria-label="Escolher exemplo">
+          {PREVIEWS.map((item, index) => (
+            <button
+              key={item.tab}
+              type="button"
+              aria-pressed={index === active}
+              onClick={() => setActive(index)}
+            >
+              {item.tab}
+            </button>
           ))}
-        </ul>
+        </div>
+        <div aria-live="polite">
+          <p className={styles.file}>{preview.file}</p>
+          <p className={styles.summary}>{preview.summary}</p>
+          <ul>
+            {preview.rows.map((row) => (
+              <li key={row.title}>
+                <span className={`${styles.badge} ${styles[row.tone]}`}>{row.badge}</span>
+                <strong>{row.title}</strong>
+                <small>{row.detail}</small>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   )
@@ -151,7 +179,7 @@ export function Home({ onNavigate }: Props) {
       <section className={styles.hero}>
         <div>
           <p className={styles.status}>
-            <span aria-hidden="true" /> 5 ferramentas disponíveis · projeto educacional
+            <span className={styles.pulse} aria-hidden="true" /> 5 ferramentas disponíveis · projeto educacional
           </p>
           <h1>
             Um laboratório de ferramentas para{' '}
@@ -191,6 +219,9 @@ export function Home({ onNavigate }: Props) {
                   {tool.name}
                 </a>
               </h3>
+              <span className={styles.arrow} aria-hidden="true">
+                →
+              </span>
               <p>{tool.text}</p>
               <dl className={styles.io}>
                 <dt>Entra</dt>
