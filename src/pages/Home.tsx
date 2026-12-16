@@ -5,12 +5,14 @@ import styles from './Home.module.css'
 const TOOLS = [
   {
     path: '/fiscal',
+    ready: true,
     name: 'Fiscal XML Inspector',
     input: 'XML ou ZIP',
     text: 'Resumo do documento, tabela de itens e achados por severidade em NF-e.',
   },
   {
     path: '/rtc',
+    ready: true,
     name: 'RTC Readiness',
     input: 'XML',
     text: 'Campos IBS, CBS e IS, regras aplicadas com fonte e itens para revisão humana.',
@@ -86,7 +88,9 @@ export function Home({ onNavigate }: Props) {
                 </a>
               </h3>
               <p>{tool.text}</p>
-              <span className={styles.status}>Em desenvolvimento</span>
+              <span className={tool.ready ? styles.ready : styles.status}>
+                {tool.ready ? 'Disponível' : 'Em desenvolvimento'}
+              </span>
             </li>
           ))}
         </ul>

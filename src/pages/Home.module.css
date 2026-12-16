@@ -103,12 +103,19 @@
   color: var(--color-muted);
 }
 
-.status {
+.status,
+.ready {
   padding: 2px var(--space-2);
   font-size: var(--text-sm);
+  border-radius: var(--radius);
+}
+.status {
   color: var(--color-warning);
   background: var(--color-warning-soft);
-  border-radius: var(--radius);
+}
+.ready {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
 .flow {
