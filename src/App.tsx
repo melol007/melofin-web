@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AppShell } from './components/AppShell.tsx'
 import { LinkedInToast } from './components/LinkedInToast.tsx'
+import { AuditLens } from './pages/AuditLens.tsx'
 import { FiscalXml } from './pages/FiscalXml.tsx'
 import { Home } from './pages/Home.tsx'
 import { Reconciliation } from './pages/Reconciliation.tsx'
@@ -72,6 +73,8 @@ export default function App() {
         <RtcReadiness onUsed={() => setUsedTool(true)} />
       ) : path === '/conciliacao' ? (
         <Reconciliation onUsed={() => setUsedTool(true)} />
+      ) : path === '/auditoria' ? (
+        <AuditLens onUsed={() => setUsedTool(true)} />
       ) : (
         <>
           <h1>{title}</h1>
