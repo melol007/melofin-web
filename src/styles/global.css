@@ -88,6 +88,69 @@ h1, h2, h3 {
   cursor: not-allowed;
 }
 
+/* Formulários. O input de arquivo fica de fora: o FileDropzone cuida dele. */
+:where(input:not([type='file']), select) {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--color-text);
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+}
+:where(input:not([type='file']), select):focus-visible {
+  outline: 2px solid transparent; /* continua visível no modo de alto contraste */
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(15, 94, 89, 0.14);
+}
+:where(input, select)[aria-invalid='true'] { border-color: var(--color-danger); }
+
+/* Rótulo acima do campo. */
+:where(label) {
+  display: inline-flex;
+  flex: 0 1 13rem; /* largura fixa: as colunas alinham entre as linhas */
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: #3f3f46;
+}
+
+@media (max-width: 30rem) {
+  :where(label) { flex-basis: 100%; }
+}
+
+/* Cards dos grupos de parâmetros e mapeamento. */
+:where(fieldset, form details, form > p:has(> label)) {
+  min-width: 0;
+  margin: var(--space-4) 0;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+:where(fieldset, form details > div, form details > p:has(> label)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+:where(legend) {
+  float: left; /* mantém o título dentro do card */
+  width: 100%;
+  padding: 0;
+  font-weight: 600;
+}
+:where(form summary) {
+  font-weight: 600;
+  cursor: pointer;
+}
+:where(form details > p) { margin: var(--space-4) 0 0; }
+
 a { color: var(--color-accent); }
 a:hover { color: var(--color-accent-hover); }
 
