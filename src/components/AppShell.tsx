@@ -93,8 +93,13 @@ export function AppShell({ pathname, onNavigate, children }: Props) {
           </a>
           <div className={styles.social}>
             <a className={styles.skills} href={SKILLS_URL} aria-label="Claude Skills" {...external}>
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                <path d="M8 1l1.7 5.3L15 8l-5.3 1.7L8 15l-1.7-5.3L1 8l5.3-1.7z" fill="currentColor" />
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path
+                  d="M12 12V2M12 12l5-8M12 12l8.500-4.500M12 12h10M12 12l8 6M12 12l4.500 9M12 12l-1 10M12 12l-7 7.500M12 12L2 14M12 12L3 7.500M12 12L7 3.500"
+                  stroke="#000"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
               </svg>
               <span>Claude Skills</span>
             </a>

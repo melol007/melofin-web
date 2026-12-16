@@ -1,34 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import styles from './MarketTicker.module.css'
-
-// Tipos conforme QuotesResponse no OpenAPI da melofin-api.
-type Quote = {
-  symbol: string
-  status: 'delayed' | 'stale' | 'unavailable' | 'demo'
-  price: string | null
-  change_percent: string | null
-  market_time: string | null
-}
-
-type Quotes = {
-  mode: 'live_feed' | 'demonstration'
-  source: string | null
-  quotes: Quote[]
-  notice: string
-}
-
-type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; data: Quotes }
-
-const URL_QUOTES = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api/v1/market/quotes`
-const TIMEOUT_MS = 75_000 // cobre o cold start do Render
-const SLOW_MS = 4_000
-
-const STATUS_LABEL: Record<Quote['status'], string> = {
-  demo: 'demonstração',
-  delayed: 'atraso ~30 min',
-  stale: 'desatualizada',
-  unavailable: 'indisponível',
-}
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const percent = new Intl.NumberFormat('pt-BR', {
@@ -51,11 +22,8 @@ const RATES = [
 type Rate = { symbol: string; price: number; change: number; time: number }
 type Rates = { savedAt: number; items: Rate[]; stale?: boolean }
 
-// Referências fictícias: nenhuma das fontes fornece estes itens. Sempre marcadas como "demo".
-const REFERENCES = [
-  { symbol: 'IFIX', value: '1.000,00 pts', change: 0.25 },
-  { symbol: 'SELIC', value: '10,00% a.a.', change: 0 },
-]
+// Valor fixo, sem fonte automática: atualizar aqui quando a taxa mudar.
+const SELIC = '13,75% a.a.'
 
 // sessionStorage pode lançar erro em alguns modos de privacidade.
 function readRates(): Rates | null {
@@ -118,9 +86,9 @@ function Change({ value }: { value: number }) {
   return <span className={tone}>{percent.format(value)}%</span>
 }
 
-type ItemsProps = { rates: Rates | null | undefined; quotes: Quote[]; copy?: boolean }
+type ItemsProps = { rates: Rates | null | undefined; copy?: boolean }
 
-function Items({ rates, quotes, copy }: ItemsProps) {
+function Items({ rates, copy }: ItemsProps) {
   return (
     <ul className={copy ? styles.copy : undefined} aria-hidden={copy || undefined}>
       {RATES.map(({ symbol }) => {
@@ -143,57 +111,15 @@ function Items({ rates, quotes, copy }: ItemsProps) {
           </li>
         )
       })}
-      {quotes.map((quote) => (
-        <li
-          key={quote.symbol}
-          title={
-            quote.market_time
-              ? `Referência: ${dateTime.format(new Date(quote.market_time))}`
-              : undefined
-          }
-        >
-          <strong>{quote.symbol}</strong>
-          {quote.price === null || quote.status === 'unavailable' ? (
-            <span>cotação indisponível</span>
-          ) : (
-            <>
-              <span>{brl.format(Number(quote.price))}</span>
-              {quote.change_percent !== null && <Change value={Number(quote.change_percent)} />}
-              {quote.status !== 'demo' && <small>{STATUS_LABEL[quote.status]}</small>}
-            </>
-          )}
-        </li>
-      ))}
-      {REFERENCES.map((item) => (
-        <li key={item.symbol}>
-          <strong>{item.symbol}</strong>
-          <span>{item.value}</span>
-          <Change value={item.change} />
-          <small>demo</small>
-        </li>
-      ))}
+      <li>
+        <strong>SELIC</strong>
+        <span>{SELIC}</span>
+      </li>
     </ul>
   )
 }
 
-// Uma busca por carregamento do site: voltar à home não consulta a API de novo.
-let cache: Quotes | null = null
-
-async function fetchQuotes(signal: AbortSignal): Promise<Quotes> {
-  const response = await fetch(URL_QUOTES, {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
-  })
-  if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  const data = (await response.json()) as Quotes
-  if (!Array.isArray(data.quotes)) throw new Error('Resposta inesperada')
-  return data
-}
-
 export function MarketTicker() {
-  const [state, setState] = useState<State>(
-    cache ? { kind: 'ready', data: cache } : { kind: 'loading' },
-  )
-  const [slow, setSlow] = useState(false)
   const [request, setRequest] = useState(0)
   const [paused, setPaused] = useState(false)
   // undefined: carregando; null: indisponível.
@@ -212,62 +138,17 @@ export function MarketTicker() {
     return () => controller.abort()
   }, [request])
 
-  useEffect(() => {
-    if (cache && request === 0) return
-    const controller = new AbortController()
-    const timer = window.setTimeout(() => setSlow(true), SLOW_MS)
-
-    fetchQuotes(controller.signal)
-      .then((data) => {
-        cache = data
-        setState({ kind: 'ready', data })
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setState({ kind: 'error' })
-      })
-      .finally(() => {
-        window.clearTimeout(timer)
-        if (!controller.signal.aborted) setSlow(false)
-      })
-
-    return () => {
-      controller.abort()
-      window.clearTimeout(timer)
-    }
-  }, [request])
-
-  const refresh = useCallback(() => {
-    setState({ kind: 'loading' })
-    setRequest((n) => n + 1)
-  }, [])
-
-  const data = state.kind === 'ready' ? state.data : null
-  const quotes = data?.quotes ?? []
-  let message = ''
-  if (state.kind === 'loading') {
-    message = slow
-      ? 'A API está acordando. O primeiro acesso pode levar cerca de um minuto.'
-      : 'Carregando cotações…'
-  } else if (quotes.length === 0) {
-    message = 'Ações: cotação indisponível.'
-  }
-
-  // Só chama as ações de B3 quando a API envia dados de mercado, e não os fictícios.
-  let stocks = 'indisponíveis'
-  if (state.kind === 'loading') stocks = 'carregando'
-  else if (data) stocks = data.mode === 'live_feed' ? 'B3 (atraso)' : 'demonstração'
-
   return (
     <section className={styles.ticker} aria-label="Cotações">
       <div className={styles.strip}>
         <div className={styles.viewport}>
           <div className={paused ? `${styles.track} ${styles.paused}` : styles.track}>
-            <Items rates={rates} quotes={quotes} />
-            <Items rates={rates} quotes={quotes} copy />
+            <Items rates={rates} />
+            <Items rates={rates} copy />
           </div>
         </div>
         <div className={styles.controls}>
-          <span className={styles.badge}>Câmbio/Cripto: AwesomeAPI · Ações: {stocks}</span>
+          <span className={styles.badge}>Câmbio/Cripto: AwesomeAPI</span>
           <button
             type="button"
             className={styles.pause}
@@ -281,17 +162,12 @@ export function MarketTicker() {
             type="button"
             aria-label="Atualizar cotações"
             title="Atualizar cotações"
-            disabled={state.kind === 'loading'}
-            onClick={refresh}
+            onClick={() => setRequest((n) => n + 1)}
           >
             <Icon name="reload" />
           </button>
         </div>
       </div>
-      <p className={styles.notice} aria-live="polite">
-        {message} {data && `Ações: ${data.notice}`}
-        {data?.source && ` Fonte: ${data.source}.`} Itens marcados como “demo” são fictícios.
-      </p>
     </section>
   )
 }
