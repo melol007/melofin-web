@@ -49,6 +49,46 @@
 .brand,
 .brand:hover { color: var(--color-text); }
 
+.social {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+  margin-right: var(--space-2);
+}
+.social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 34px;
+  height: 34px;
+  color: var(--color-muted);
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+.social a:hover {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+.social .skills {
+  padding: 0 var(--space-3);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.social .skills:hover { border-color: var(--color-accent); }
+.skills svg { color: var(--color-accent); }
+
+/* Telas muito estreitas: só o ícone (o nome segue no aria-label). */
+@media (max-width: 30rem) {
+  .social .skills { padding: 0; }
+  .skills span { display: none; }
+}
+
 .toggle {
   min-height: 40px;
   padding: 0 var(--space-4);
@@ -98,19 +138,46 @@
 
 .footer {
   border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
   font-size: var(--text-sm);
   color: var(--color-muted);
 }
-.footerInner { padding-block: var(--space-8); }
-.footerInner p { margin: 0 0 var(--space-4); max-width: 60ch; }
+.footerInner { padding-block: var(--space-12) var(--space-8); }
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-8);
+}
+.footer h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
 .footer ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
+  display: grid;
+  gap: var(--space-2);
+}
+.footer li a { overflow-wrap: anywhere; text-decoration: none; }
+.footer li a:hover,
+.footer li a[aria-current='page'] { text-decoration: underline; }
+.about { color: var(--color-muted); }
+.about svg { color: var(--color-text); }
+.about p { margin: var(--space-3) 0 0; max-width: 30ch; }
+.name {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+  color: var(--color-text);
+}
+.disclaimer {
+  margin: var(--space-8) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
-@media (min-width: 56rem) {
+/* Menu completo só quando cabe ao lado dos links rápidos. */
+@media (min-width: 70rem) {
   .toggle { display: none; }
-  .nav { display: block; width: auto; }
+  .nav { display: block; width: auto; order: 1; }
   .nav ul { display: flex; gap: var(--space-1); padding: 0; }
+  .social { order: 2; margin: 0; }
 }
