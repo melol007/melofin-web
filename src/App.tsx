@@ -4,6 +4,8 @@ import { LinkedInToast } from './components/LinkedInToast.tsx'
 import { AuditLens } from './pages/AuditLens.tsx'
 import { FiscalXml } from './pages/FiscalXml.tsx'
 import { Home } from './pages/Home.tsx'
+import { Institutional } from './pages/Institutional.tsx'
+import type { InstitutionalPath } from './pages/Institutional.tsx'
 import { Reconciliation } from './pages/Reconciliation.tsx'
 import { RtcReadiness } from './pages/RtcReadiness.tsx'
 import { ThreeWayMatch } from './pages/ThreeWayMatch.tsx'
@@ -33,6 +35,16 @@ const PAGES: Record<string, { title: string; summary: string }> = {
     title: 'AP Three-Way Match',
     summary: 'Relação entre XML de compra, contas a pagar e extrato bancário.',
   },
+  '/sobre': { title: 'Sobre', summary: '' },
+  '/privacidade': { title: 'Privacidade', summary: '' },
+  '/documentacao': { title: 'Documentação', summary: '' },
+  '/avisos': { title: 'Avisos e limitações', summary: '' },
+}
+
+const INSTITUTIONAL = ['/sobre', '/privacidade', '/documentacao', '/avisos'] as const
+
+function isInstitutional(path: string): path is InstitutionalPath {
+  return (INSTITUTIONAL as readonly string[]).includes(path)
 }
 
 /** Caminho atual, sincronizado com o histórico do navegador (voltar e avançar). */
@@ -78,11 +90,12 @@ export default function App() {
         <AuditLens onUsed={() => setUsedTool(true)} />
       ) : path === '/ap-match' ? (
         <ThreeWayMatch onUsed={() => setUsedTool(true)} />
+      ) : isInstitutional(path) ? (
+        <Institutional path={path} />
       ) : (
         <>
           <h1>{title}</h1>
-          <p>{page?.summary ?? 'O endereço informado não existe. Use o menu para continuar.'}</p>
-          {page && <p style={{ color: 'var(--color-muted)' }}>Em desenvolvimento.</p>}
+          <p>O endereço informado não existe. Use o menu para continuar.</p>
         </>
       )}
       <LinkedInToast engaged={usedTool} />
