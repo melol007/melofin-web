@@ -85,6 +85,14 @@ function Preview() {
 
   return (
     <div className={styles.preview}>
+      <div className={styles.windowBar}>
+        <span className={styles.dots} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className={styles.host}>api.melofin.tech</span>
+      </div>
       <div className={styles.previewHead}>
         <span>Exemplo de triagem</span>
         <span className={styles.fake}>Dados fictícios</span>
@@ -145,7 +153,10 @@ export function Home({ onNavigate }: Props) {
           <p className={styles.status}>
             <span aria-hidden="true" /> 5 ferramentas disponíveis · projeto educacional
           </p>
-          <h1>Um laboratório de ferramentas para finanças e fiscal brasileiro.</h1>
+          <h1>
+            Um laboratório de ferramentas para{' '}
+            <span className={styles.highlight}>finanças e fiscal brasileiro</span>.
+          </h1>
           <p className={styles.lead}>
             Experimentos de controladoria, FP&amp;A, auditoria e TaxTech, com código aberto e API
             documentada.
