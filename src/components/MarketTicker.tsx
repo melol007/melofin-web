@@ -10,13 +10,16 @@ const percent = new Intl.NumberFormat('pt-BR', {
 const dateTime = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
 // Câmbio e Bitcoin vêm direto da AwesomeAPI (pública, sem chave).
-const URL_RATES = 'https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL,BTC-BRL'
-const RATES_KEY = 'melofin:cambio'
+const URL_RATES = 'https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL,GBP-BRL,CAD-BRL,BTC-BRL,ETH-BRL'
+const RATES_KEY = 'melofin:cambio:2'
 const RATES_TTL_MS = 5 * 60_000 // mesmo prazo do cache da própria fonte
 const RATES = [
   { key: 'USDBRL', symbol: 'DÓLAR' },
   { key: 'EURBRL', symbol: 'EURO' },
+  { key: 'GBPBRL', symbol: 'LIBRA' },
+  { key: 'CADBRL', symbol: 'DÓLAR CANADENSE' },
   { key: 'BTCBRL', symbol: 'BITCOIN' },
+  { key: 'ETHBRL', symbol: 'ETHEREUM' },
 ]
 
 type Rate = { symbol: string; price: number; change: number; time: number }

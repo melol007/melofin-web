@@ -64,7 +64,7 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
         <li>Arquivos e resultados não são salvos no armazenamento do navegador.</li>
         <li>
           Ficam guardados apenas durante a sessão: a sua escolha de não ver novamente o aviso do
-          LinkedIn e as últimas cotações de câmbio e Bitcoin.
+          LinkedIn e as últimas cotações de câmbio e criptomoedas.
         </li>
         <li>O CSV que você exportar é gravado no seu computador e fica sob sua responsabilidade.</li>
       </ul>
@@ -78,7 +78,7 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
       <p>
         Seu navegador também se conecta diretamente a dois serviços externos, que recebem o seu
         endereço IP: o Google Fonts, para carregar as fontes, e a AwesomeAPI, para as cotações de
-        câmbio e Bitcoin. Nenhum arquivo é enviado a eles.
+        câmbio e criptomoedas. Nenhum arquivo é enviado a eles.
       </p>
     </>
   ),
