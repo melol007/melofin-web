@@ -78,26 +78,29 @@ export default function App() {
 
   return (
     <AppShell pathname={path} onNavigate={navigate}>
-      {path === '/' ? (
-        <Home onNavigate={navigate} />
-      ) : path === '/fiscal' ? (
-        <FiscalXml onUsed={() => setUsedTool(true)} />
-      ) : path === '/rtc' ? (
-        <RtcReadiness onUsed={() => setUsedTool(true)} />
-      ) : path === '/conciliacao' ? (
-        <Reconciliation onUsed={() => setUsedTool(true)} />
-      ) : path === '/auditoria' ? (
-        <AuditLens onUsed={() => setUsedTool(true)} />
-      ) : path === '/ap-match' ? (
-        <ThreeWayMatch onUsed={() => setUsedTool(true)} />
-      ) : isInstitutional(path) ? (
-        <Institutional path={path} />
-      ) : (
-        <>
-          <h1>{title}</h1>
-          <p>O endereço informado não existe. Use o menu para continuar.</p>
-        </>
-      )}
+      {/* A key recria o contêiner a cada rota e reinicia a animação. */}
+      <div key={path} className="page-enter">
+        {path === '/' ? (
+          <Home onNavigate={navigate} />
+        ) : path === '/fiscal' ? (
+          <FiscalXml onUsed={() => setUsedTool(true)} />
+        ) : path === '/rtc' ? (
+          <RtcReadiness onUsed={() => setUsedTool(true)} />
+        ) : path === '/conciliacao' ? (
+          <Reconciliation onUsed={() => setUsedTool(true)} />
+        ) : path === '/auditoria' ? (
+          <AuditLens onUsed={() => setUsedTool(true)} />
+        ) : path === '/ap-match' ? (
+          <ThreeWayMatch onUsed={() => setUsedTool(true)} />
+        ) : isInstitutional(path) ? (
+          <Institutional path={path} />
+        ) : (
+          <>
+            <h1>{title}</h1>
+            <p>O endereço informado não existe. Use o menu para continuar.</p>
+          </>
+        )}
+      </div>
       <LinkedInToast engaged={usedTool} />
     </AppShell>
   )
