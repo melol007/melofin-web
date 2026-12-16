@@ -77,7 +77,8 @@
   margin-right: var(--space-1);
   padding: 0 var(--space-2);
   font-size: 0.6875rem;
-  white-space: nowrap;
+  line-height: 1.4;
+  text-align: center;
   color: var(--color-muted);
   border: 1px solid var(--color-border);
   border-radius: 999px;
@@ -110,6 +111,7 @@
 /* Telas estreitas: controles em uma linha fina, para a faixa usar a largura toda. */
 @media (max-width: 40rem) {
   .strip { flex-direction: column; }
+  .badge { min-width: 0; }
   .controls {
     justify-content: flex-end;
     padding-block: var(--space-1);

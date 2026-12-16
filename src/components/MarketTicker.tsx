@@ -38,13 +38,59 @@ const percent = new Intl.NumberFormat('pt-BR', {
 })
 const dateTime = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
-// Referências fictícias: a API não fornece estes itens. São sempre marcadas como "demo".
+// Câmbio e Bitcoin vêm direto da AwesomeAPI (pública, sem chave).
+const URL_RATES = 'https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL,BTC-BRL'
+const RATES_KEY = 'melofin:cambio'
+const RATES_TTL_MS = 5 * 60_000 // mesmo prazo do cache da própria fonte
+const RATES = [
+  { key: 'USDBRL', symbol: 'DÓLAR' },
+  { key: 'EURBRL', symbol: 'EURO' },
+  { key: 'BTCBRL', symbol: 'BITCOIN' },
+]
+
+type Rate = { symbol: string; price: number; change: number; time: number }
+type Rates = { savedAt: number; items: Rate[]; stale?: boolean }
+
+// Referências fictícias: nenhuma das fontes fornece estes itens. Sempre marcadas como "demo".
 const REFERENCES = [
-  { symbol: 'DÓLAR', value: 'R$ 5,00', change: 0.5 },
-  { symbol: 'BITCOIN', value: 'R$ 100.000,00', change: -1 },
   { symbol: 'IFIX', value: '1.000,00 pts', change: 0.25 },
   { symbol: 'SELIC', value: '10,00% a.a.', change: 0 },
 ]
+
+// sessionStorage pode lançar erro em alguns modos de privacidade.
+function readRates(): Rates | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(RATES_KEY) ?? 'null') as Rates | null
+    return Array.isArray(saved?.items) ? saved : null
+  } catch {
+    return null
+  }
+}
+
+async function fetchRates(signal: AbortSignal): Promise<Rates> {
+  const response = await fetch(URL_RATES, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
+    referrerPolicy: 'no-referrer',
+  })
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  const data = (await response.json()) as Record<string, Record<string, string> | undefined>
+  const items = RATES.flatMap(({ key, symbol }) => {
+    const price = Number(data[key]?.bid)
+    const change = Number(data[key]?.pctChange)
+    const time = Number(data[key]?.timestamp) * 1000
+    return price > 0 && Number.isFinite(change) && time > 0
+      ? [{ symbol, price, change, time }]
+      : []
+  })
+  if (items.length === 0) throw new Error('Resposta inesperada')
+  const rates = { savedAt: Date.now(), items }
+  try {
+    sessionStorage.setItem(RATES_KEY, JSON.stringify(rates))
+  } catch {
+    // sem cache: a próxima visita busca de novo
+  }
+  return rates
+}
 
 const ICONS = {
   pause: 'M5 3v10M11 3v10',
@@ -72,9 +118,31 @@ function Change({ value }: { value: number }) {
   return <span className={tone}>{percent.format(value)}%</span>
 }
 
-function Items({ quotes, copy }: { quotes: Quote[]; copy?: boolean }) {
+type ItemsProps = { rates: Rates | null | undefined; quotes: Quote[]; copy?: boolean }
+
+function Items({ rates, quotes, copy }: ItemsProps) {
   return (
     <ul className={copy ? styles.copy : undefined} aria-hidden={copy || undefined}>
+      {RATES.map(({ symbol }) => {
+        const rate = rates?.items.find((item) => item.symbol === symbol)
+        return (
+          <li
+            key={symbol}
+            title={rate ? `Referência: ${dateTime.format(rate.time)}` : undefined}
+          >
+            <strong>{symbol}</strong>
+            {rate ? (
+              <>
+                <span>{brl.format(rate.price)}</span>
+                <Change value={rate.change} />
+                {rates?.stale && <small>desatualizada</small>}
+              </>
+            ) : (
+              <span>{rates === undefined ? 'carregando…' : 'cotação indisponível'}</span>
+            )}
+          </li>
+        )
+      })}
       {quotes.map((quote) => (
         <li
           key={quote.symbol}
@@ -128,6 +196,21 @@ export function MarketTicker() {
   const [slow, setSlow] = useState(false)
   const [request, setRequest] = useState(0)
   const [paused, setPaused] = useState(false)
+  // undefined: carregando; null: indisponível.
+  const [rates, setRates] = useState<Rates | null | undefined>(() => readRates() ?? undefined)
+
+  useEffect(() => {
+    const saved = readRates()
+    if (request === 0 && saved && Date.now() - saved.savedAt < RATES_TTL_MS) return
+    const controller = new AbortController()
+    fetchRates(controller.signal)
+      .then(setRates)
+      .catch(() => {
+        // Sem rede: mostra o último valor desta sessão, identificado como desatualizado.
+        if (!controller.signal.aborted) setRates(saved ? { ...saved, stale: true } : null)
+      })
+    return () => controller.abort()
+  }, [request])
 
   useEffect(() => {
     if (cache && request === 0) return
@@ -166,20 +249,25 @@ export function MarketTicker() {
       ? 'A API está acordando. O primeiro acesso pode levar cerca de um minuto.'
       : 'Carregando cotações…'
   } else if (quotes.length === 0) {
-    message = 'Cotação indisponível.'
+    message = 'Ações: cotação indisponível.'
   }
+
+  // Só chama as ações de B3 quando a API envia dados de mercado, e não os fictícios.
+  let stocks = 'indisponíveis'
+  if (state.kind === 'loading') stocks = 'carregando'
+  else if (data) stocks = data.mode === 'live_feed' ? 'B3 (atraso)' : 'demonstração'
 
   return (
     <section className={styles.ticker} aria-label="Cotações">
       <div className={styles.strip}>
         <div className={styles.viewport}>
           <div className={paused ? `${styles.track} ${styles.paused}` : styles.track}>
-            <Items quotes={quotes} />
-            <Items quotes={quotes} copy />
+            <Items rates={rates} quotes={quotes} />
+            <Items rates={rates} quotes={quotes} copy />
           </div>
         </div>
         <div className={styles.controls}>
-          <span className={styles.badge}>Demo / Atrasado</span>
+          <span className={styles.badge}>Câmbio/Cripto: AwesomeAPI · Ações: {stocks}</span>
           <button
             type="button"
             className={styles.pause}
@@ -201,7 +289,7 @@ export function MarketTicker() {
         </div>
       </div>
       <p className={styles.notice} aria-live="polite">
-        {message} {data?.notice}
+        {message} {data && `Ações: ${data.notice}`}
         {data?.source && ` Fonte: ${data.source}.`} Itens marcados como “demo” são fictícios.
       </p>
     </section>
