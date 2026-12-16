@@ -12,6 +12,13 @@ const NAV = [
   { path: '/ap-match', label: 'AP Match' },
 ]
 
+const FOOTER_PAGES = [
+  { path: '/sobre', label: 'Sobre' },
+  { path: '/privacidade', label: 'Privacidade' },
+  { path: '/documentacao', label: 'Documentação' },
+  { path: '/avisos', label: 'Avisos' },
+]
+
 const FOOTER_LINKS = [
   { href: 'https://github.com/melol007/melofin-api', label: 'GitHub da API' },
   { href: 'https://github.com/melol007/melofin-web', label: 'GitHub do site' },
@@ -102,6 +109,17 @@ export function AppShell({ pathname, onNavigate, children }: Props) {
             profissional.
           </p>
           <ul>
+            {FOOTER_PAGES.map((item) => (
+              <li key={item.path}>
+                <a
+                  href={item.path}
+                  aria-current={pathname === item.path ? 'page' : undefined}
+                  onClick={(event) => go(event, item.path)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
             {FOOTER_LINKS.map((link) => (
               <li key={link.href}>
                 <a href={link.href} target="_blank" rel="noreferrer">
