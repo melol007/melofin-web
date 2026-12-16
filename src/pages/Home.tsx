@@ -208,6 +208,15 @@ const SKILLS = [
     command: '/melofin-tax-tutor',
     example: 'Simulado de 5 questões sobre CTN',
   },
+  {
+    name: 'melofin-irpf',
+    badge: 'Imposto de Renda PF',
+    icon: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-7 8-7s8 3 8 7',
+    text: 'Ajuda a pessoa física a saber se precisa declarar, se vai pagar ou receber e qual modelo compensa. Educacional: não substitui contador.',
+    features: ['Estimativa com fontes oficiais', 'Primeira declaração passo a passo', 'Não pede CPF, senha ou dados bancários'],
+    command: '/melofin-irpf',
+    example: 'Vou pagar ou receber este ano?',
+  },
 ]
 
 type Props = { onNavigate: (path: string) => void }
