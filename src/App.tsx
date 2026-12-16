@@ -3,6 +3,7 @@ import { AppShell } from './components/AppShell.tsx'
 import { LinkedInToast } from './components/LinkedInToast.tsx'
 import { FiscalXml } from './pages/FiscalXml.tsx'
 import { Home } from './pages/Home.tsx'
+import { RtcReadiness } from './pages/RtcReadiness.tsx'
 
 const PAGES: Record<string, { title: string; summary: string }> = {
   '/': {
@@ -66,6 +67,8 @@ export default function App() {
         <Home onNavigate={navigate} />
       ) : path === '/fiscal' ? (
         <FiscalXml onUsed={() => setUsedTool(true)} />
+      ) : path === '/rtc' ? (
+        <RtcReadiness onUsed={() => setUsedTool(true)} />
       ) : (
         <>
           <h1>{title}</h1>
