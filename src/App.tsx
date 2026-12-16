@@ -6,6 +6,7 @@ import { FiscalXml } from './pages/FiscalXml.tsx'
 import { Home } from './pages/Home.tsx'
 import { Reconciliation } from './pages/Reconciliation.tsx'
 import { RtcReadiness } from './pages/RtcReadiness.tsx'
+import { ThreeWayMatch } from './pages/ThreeWayMatch.tsx'
 
 const PAGES: Record<string, { title: string; summary: string }> = {
   '/': {
@@ -75,6 +76,8 @@ export default function App() {
         <Reconciliation onUsed={() => setUsedTool(true)} />
       ) : path === '/auditoria' ? (
         <AuditLens onUsed={() => setUsedTool(true)} />
+      ) : path === '/ap-match' ? (
+        <ThreeWayMatch onUsed={() => setUsedTool(true)} />
       ) : (
         <>
           <h1>{title}</h1>
