@@ -163,6 +163,30 @@ const FLOW = [
 
 const STACK = ['Python', 'FastAPI', 'React', 'TypeScript', 'Vite']
 
+const API_STEPS = [
+  { title: 'Recebe em memória', text: 'O arquivo fiscal ou financeiro é lido e descartado depois da resposta, sem gravação em disco.' },
+  { title: 'Confere com Decimal', text: 'Contas e regras usam Decimal, sem erro de arredondamento de ponto flutuante.' },
+  { title: 'Mascara o que é sensível', text: 'A chave de acesso volta mascarada; conciliação e auditoria apontam linhas, não nomes.' },
+  { title: 'Devolve JSON', text: 'Um diagnóstico estruturado, com os itens que precisam de revisão humana.' },
+]
+
+// Trecho de uma resposta real de /api/v1/fiscal/nfe/analyze para uma nota fictícia.
+const SAMPLE_RESPONSE = `{
+  "summary": { "parsed": 1, "issues": 1, "findings": 2 },
+  "documents": [{
+    "number": "123",
+    "masked_access_key": "11****…****1111",
+    "findings": [{
+      "code": "total_mismatch",
+      "path": "total/ICMSTot/vProd",
+      "severity": "human_review_required",
+      "expected": "36.00",
+      "found": "40.00"
+    }]
+  }],
+  "sefaz_authorization": "not_checked"
+}`
+
 type Props = { onNavigate: (path: string) => void }
 
 export function Home({ onNavigate }: Props) {
@@ -238,6 +262,50 @@ export function Home({ onNavigate }: Props) {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="titulo-api">
+        <h2 id="titulo-api">API REST &amp; Claude Skills</h2>
+        <div className={styles.api}>
+          <div>
+            <p className={styles.apiLead}>
+              A <code>melofin-api</code> é o motor por trás das ferramentas. Ela faz triagem: não
+              consulta a SEFAZ nem substitui a revisão profissional.
+            </p>
+            <ol className={styles.apiSteps}>
+              {API_STEPS.map((step) => (
+                <li key={step.title}>
+                  <strong>{step.title}</strong>
+                  <span>{step.text}</span>
+                </li>
+              ))}
+            </ol>
+            <p className={styles.actions}>
+              <a
+                className={styles.primary}
+                href="https://api.melofin.tech/docs"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Testar na documentação
+              </a>
+              <a
+                className={styles.secondary}
+                href="https://github.com/melol007/melofin-skills"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Claude Skills (em breve)
+              </a>
+            </p>
+          </div>
+          <figure className={styles.code}>
+            <figcaption>Exemplo de resposta · nota fictícia · trecho</figcaption>
+            <pre tabIndex={0}>
+              <code>{SAMPLE_RESPONSE}</code>
+            </pre>
+          </figure>
+        </div>
       </section>
 
       <section aria-labelledby="titulo-fluxo">
