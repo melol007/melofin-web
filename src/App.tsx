@@ -1,9 +1,66 @@
+import { useEffect, useState } from 'react'
+import { AppShell } from './components/AppShell.tsx'
+
+const PAGES: Record<string, { title: string; summary: string }> = {
+  '/': {
+    title: 'MeloFin Tech',
+    summary: 'Laboratório de ferramentas de finanças, controladoria, auditoria e TaxTech.',
+  },
+  '/fiscal': {
+    title: 'Fiscal XML Inspector',
+    summary: 'Análise de NF-e em XML ou ZIP, com itens e achados por severidade.',
+  },
+  '/rtc': {
+    title: 'RTC Readiness',
+    summary: 'Leitura de campos IBS, CBS e IS, com regras aplicadas e itens para revisão humana.',
+  },
+  '/conciliacao': {
+    title: 'Conciliação OFX + CSV',
+    summary: 'Cruzamento de extrato bancário com planilha, com conciliados e exceções.',
+  },
+  '/auditoria': {
+    title: 'Audit Lens',
+    summary: 'Amostragem e testes estatísticos sobre lançamentos em CSV.',
+  },
+  '/ap-match': {
+    title: 'AP Three-Way Match',
+    summary: 'Relação entre XML de compra, contas a pagar e extrato bancário.',
+  },
+}
+
+/** Caminho atual, sincronizado com o histórico do navegador (voltar e avançar). */
+function usePath() {
+  const read = () => window.location.pathname.replace(/\/+$/, '') || '/'
+  const [path, setPath] = useState(read)
+
+  useEffect(() => {
+    const sync = () => setPath(read())
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [])
+
+  function navigate(next: string) {
+    if (next !== window.location.pathname) window.history.pushState(null, '', next)
+    setPath(next)
+  }
+
+  return [path, navigate] as const
+}
+
 export default function App() {
+  const [path, navigate] = usePath()
+  const page = Object.hasOwn(PAGES, path) ? PAGES[path] : undefined
+  const title = page?.title ?? 'Página não encontrada'
+
+  useEffect(() => {
+    document.title = path === '/' ? 'MeloFin Tech' : `${title} · MeloFin Tech`
+  }, [path, title])
+
   return (
-    <main style={{ maxWidth: 720, margin: '0 auto', padding: '64px 24px' }}>
-      <h1>MeloFin Tech</h1>
-      <p>Laboratório de ferramentas de finanças, controladoria, auditoria e TaxTech.</p>
-      <p style={{ color: 'var(--color-muted)' }}>Em construção.</p>
-    </main>
+    <AppShell pathname={path} onNavigate={navigate}>
+      <h1>{title}</h1>
+      <p>{page?.summary ?? 'O endereço informado não existe. Use o menu para continuar.'}</p>
+      {page && <p style={{ color: 'var(--color-muted)' }}>Em desenvolvimento.</p>}
+    </AppShell>
   )
 }
