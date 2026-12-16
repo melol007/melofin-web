@@ -50,7 +50,7 @@
   align-items: baseline;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-6);
+  padding: var(--space-3) var(--space-4);
   border-right: 1px solid var(--color-border);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -68,29 +68,38 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
+  gap: var(--space-1);
+  padding: 0 var(--space-2) 0 var(--space-3);
   border-left: 1px solid var(--color-border);
 }
 
 .badge {
+  margin-right: var(--space-1);
   padding: 0 var(--space-2);
-  color: var(--color-warning);
-  background: var(--color-warning-soft);
-  border-radius: var(--radius);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+  color: var(--color-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
 }
 
 .ticker button {
-  min-height: 32px;
-  padding: 0 var(--space-3);
-  font: inherit;
-  color: var(--color-text);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  color: var(--color-muted);
   background: none;
-  border: 1px solid var(--color-border-strong);
+  border: 0;
   border-radius: var(--radius);
   cursor: pointer;
 }
-.ticker button:hover:not(:disabled) { background: var(--color-surface-muted); }
+.ticker button:hover:not(:disabled) {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
 
 .ticker .notice {
   max-width: var(--container);
@@ -98,10 +107,12 @@
   padding: var(--space-2) var(--space-4);
 }
 
-@media (max-width: 48rem) {
+/* Telas estreitas: controles em uma linha fina, para a faixa usar a largura toda. */
+@media (max-width: 40rem) {
   .strip { flex-direction: column; }
   .controls {
-    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding-block: var(--space-1);
     border-left: 0;
     border-top: 1px solid var(--color-border);
   }
@@ -111,5 +122,5 @@
   .viewport { overflow-x: auto; }
   .track { animation: none; }
   .track .copy { display: none; }
-  .controls button[aria-pressed] { display: none; }
+  .ticker .pause { display: none; }
 }

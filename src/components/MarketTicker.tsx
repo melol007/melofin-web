@@ -46,6 +46,27 @@ const REFERENCES = [
   { symbol: 'SELIC', value: '10,00% a.a.', change: 0 },
 ]
 
+const ICONS = {
+  pause: 'M5 3v10M11 3v10',
+  play: 'M5 3l8 5-8 5z',
+  reload: 'M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3',
+}
+
+function Icon({ name }: { name: keyof typeof ICONS }) {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path
+        d={ICONS[name]}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 function Change({ value }: { value: number }) {
   const tone = value > 0 ? styles.up : value < 0 ? styles.down : undefined
   return <span className={tone}>{percent.format(value)}%</span>
@@ -158,12 +179,24 @@ export function MarketTicker() {
           </div>
         </div>
         <div className={styles.controls}>
-          <span className={styles.badge}>Dados demonstrativos / atrasados</span>
-          <button type="button" aria-pressed={paused} onClick={() => setPaused((on) => !on)}>
-            {paused ? 'Retomar' : 'Pausar'}
+          <span className={styles.badge}>Demo / Atrasado</span>
+          <button
+            type="button"
+            className={styles.pause}
+            aria-label={paused ? 'Retomar a faixa' : 'Pausar a faixa'}
+            title={paused ? 'Retomar a faixa' : 'Pausar a faixa'}
+            onClick={() => setPaused((on) => !on)}
+          >
+            <Icon name={paused ? 'play' : 'pause'} />
           </button>
-          <button type="button" disabled={state.kind === 'loading'} onClick={refresh}>
-            Atualizar
+          <button
+            type="button"
+            aria-label="Atualizar cotações"
+            title="Atualizar cotações"
+            disabled={state.kind === 'loading'}
+            onClick={refresh}
+          >
+            <Icon name="reload" />
           </button>
         </div>
       </div>
