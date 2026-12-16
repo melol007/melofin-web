@@ -1,0 +1,116 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.skip {
+  position: absolute;
+  left: var(--space-4);
+  top: -100px;
+  z-index: 20;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.skip:focus { top: var(--space-2); }
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bar,
+.main,
+.footerInner {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding-inline: var(--space-4);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding-block: var(--space-3);
+}
+
+.brand {
+  display: inline-flex;
+  padding-block: var(--space-2);
+}
+.brand,
+.brand:hover { color: var(--color-text); }
+
+.toggle {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.nav { display: none; width: 100%; }
+.open { display: block; }
+
+.nav ul,
+.footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nav ul { padding-bottom: var(--space-3); }
+
+.nav a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+.nav a:hover {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+.nav a[aria-current='page'] {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  font-weight: 600;
+}
+
+.main {
+  flex: 1;
+  padding-block: var(--space-12);
+}
+.main:focus { outline: none; }
+
+.footer {
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.footerInner { padding-block: var(--space-8); }
+.footerInner p { margin: 0 0 var(--space-4); max-width: 60ch; }
+.footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+
+@media (min-width: 56rem) {
+  .toggle { display: none; }
+  .nav { display: block; width: auto; }
+  .nav ul { display: flex; gap: var(--space-1); padding: 0; }
+}
