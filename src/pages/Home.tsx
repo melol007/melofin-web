@@ -26,6 +26,7 @@ const TOOLS = [
   },
   {
     path: '/auditoria',
+    ready: true,
     name: 'Audit Lens',
     input: 'CSV',
     text: 'Amostra reproduzível por seed, testes estatísticos e exportação do workpaper.',
