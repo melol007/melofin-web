@@ -19,6 +19,7 @@ const TOOLS = [
   },
   {
     path: '/conciliacao',
+    ready: true,
     name: 'Conciliação OFX + CSV',
     input: 'OFX e CSV',
     text: 'Cruzamento de extrato e planilha, com totais, conciliados e exceções.',
