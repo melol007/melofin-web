@@ -38,6 +38,55 @@ const percent = new Intl.NumberFormat('pt-BR', {
 })
 const dateTime = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
+// Referências fictícias: a API não fornece estes itens. São sempre marcadas como "demo".
+const REFERENCES = [
+  { symbol: 'DÓLAR', value: 'R$ 5,00', change: 0.5 },
+  { symbol: 'BITCOIN', value: 'R$ 100.000,00', change: -1 },
+  { symbol: 'IFIX', value: '1.000,00 pts', change: 0.25 },
+  { symbol: 'SELIC', value: '10,00% a.a.', change: 0 },
+]
+
+function Change({ value }: { value: number }) {
+  const tone = value > 0 ? styles.up : value < 0 ? styles.down : undefined
+  return <span className={tone}>{percent.format(value)}%</span>
+}
+
+function Items({ quotes, copy }: { quotes: Quote[]; copy?: boolean }) {
+  return (
+    <ul className={copy ? styles.copy : undefined} aria-hidden={copy || undefined}>
+      {quotes.map((quote) => (
+        <li
+          key={quote.symbol}
+          title={
+            quote.market_time
+              ? `Referência: ${dateTime.format(new Date(quote.market_time))}`
+              : undefined
+          }
+        >
+          <strong>{quote.symbol}</strong>
+          {quote.price === null || quote.status === 'unavailable' ? (
+            <span>cotação indisponível</span>
+          ) : (
+            <>
+              <span>{brl.format(Number(quote.price))}</span>
+              {quote.change_percent !== null && <Change value={Number(quote.change_percent)} />}
+              {quote.status !== 'demo' && <small>{STATUS_LABEL[quote.status]}</small>}
+            </>
+          )}
+        </li>
+      ))}
+      {REFERENCES.map((item) => (
+        <li key={item.symbol}>
+          <strong>{item.symbol}</strong>
+          <span>{item.value}</span>
+          <Change value={item.change} />
+          <small>demo</small>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 // Uma busca por carregamento do site: voltar à home não consulta a API de novo.
 let cache: Quotes | null = null
 
@@ -57,6 +106,7 @@ export function MarketTicker() {
   )
   const [slow, setSlow] = useState(false)
   const [request, setRequest] = useState(0)
+  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     if (cache && request === 0) return
@@ -87,62 +137,40 @@ export function MarketTicker() {
     setRequest((n) => n + 1)
   }, [])
 
+  const data = state.kind === 'ready' ? state.data : null
+  const quotes = data?.quotes ?? []
+  let message = ''
+  if (state.kind === 'loading') {
+    message = slow
+      ? 'A API está acordando. O primeiro acesso pode levar cerca de um minuto.'
+      : 'Carregando cotações…'
+  } else if (quotes.length === 0) {
+    message = 'Cotação indisponível.'
+  }
+
   return (
     <section className={styles.ticker} aria-label="Cotações">
-      <div aria-live="polite" className={styles.content}>
-        {state.kind === 'loading' && (
-          <p>
-            {slow
-              ? 'A API está acordando. O primeiro acesso pode levar cerca de um minuto.'
-              : 'Carregando cotações…'}
-          </p>
-        )}
-        {state.kind === 'error' && <p>Cotação indisponível.</p>}
-        {state.kind === 'ready' && (
-          <>
-            {state.data.mode === 'demonstration' && (
-              <strong className={styles.badge}>Modo demonstração</strong>
-            )}
-            {state.data.quotes.length === 0 && <p>Cotação indisponível.</p>}
-            <ul>
-              {state.data.quotes.map((quote) => (
-                <li
-                  key={quote.symbol}
-                  title={
-                    quote.market_time
-                      ? `Referência: ${dateTime.format(new Date(quote.market_time))}`
-                      : undefined
-                  }
-                >
-                  <span className={styles.symbol}>{quote.symbol}</span>
-                  {quote.price === null || quote.status === 'unavailable' ? (
-                    <span>cotação indisponível</span>
-                  ) : (
-                    <>
-                      <span>{brl.format(Number(quote.price))}</span>
-                      {quote.change_percent !== null && (
-                        <span>{percent.format(Number(quote.change_percent))}%</span>
-                      )}
-                      {quote.status !== 'demo' && (
-                        <small>{STATUS_LABEL[quote.status]}</small>
-                      )}
-                    </>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <p className={styles.notice}>
-              {state.data.notice}
-              {state.data.source && ` Fonte: ${state.data.source}.`}
-            </p>
-          </>
-        )}
+      <div className={styles.strip}>
+        <div className={styles.viewport}>
+          <div className={paused ? `${styles.track} ${styles.paused}` : styles.track}>
+            <Items quotes={quotes} />
+            <Items quotes={quotes} copy />
+          </div>
+        </div>
+        <div className={styles.controls}>
+          <span className={styles.badge}>Dados demonstrativos / atrasados</span>
+          <button type="button" aria-pressed={paused} onClick={() => setPaused((on) => !on)}>
+            {paused ? 'Retomar' : 'Pausar'}
+          </button>
+          <button type="button" disabled={state.kind === 'loading'} onClick={refresh}>
+            Atualizar
+          </button>
+        </div>
       </div>
-      {state.kind !== 'loading' && (
-        <button type="button" onClick={refresh}>
-          Atualizar
-        </button>
-      )}
+      <p className={styles.notice} aria-live="polite">
+        {message} {data?.notice}
+        {data?.source && ` Fonte: ${data.source}.`} Itens marcados como “demo” são fictícios.
+      </p>
     </section>
   )
 }
