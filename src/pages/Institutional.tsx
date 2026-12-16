@@ -11,7 +11,7 @@ const ENDPOINTS = [
   ['POST /api/v1/reconciliation/ofx-csv', 'Conciliação OFX + CSV'],
   ['POST /api/v1/audit/journal-anomalies', 'Audit Lens'],
   ['POST /api/v1/ap/three-way-match', 'AP Three-Way Match'],
-  ['GET /api/v1/market/quotes', 'Cotações do topo da página inicial'],
+  ['GET /api/v1/market/quotes', 'Cotações de ações (demonstração); não usado pelo site'],
 ]
 
 const PAGES: Record<InstitutionalPath, ReactNode> = {
