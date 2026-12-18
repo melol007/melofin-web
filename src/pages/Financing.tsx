@@ -20,17 +20,34 @@ const MAX_TERM = 420
 const PAGE_SIZE = 24
 const MIN_DOWN = 20
 const MAX_SLIDER = 90
-const GOALS: Record<AssetType, { title: string; text: string; term: string; icon: string }> = {
+type Goal = {
+  title: string
+  text: string
+  term: string
+  icon: string
+  asset: string
+  /** Taxa de referência, na unidade sugerida e na equivalente. */
+  period: 'annual' | 'monthly'
+  rates: { annual: string; monthly: string }
+}
+
+const GOALS: Record<AssetType, Goal> = {
   auto: {
     title: 'Financiar Automóvel',
     text: 'Entrada mínima de 20% e prazo sugerido de 48 meses.',
     term: '48',
+    asset: '60.000,00',
+    period: 'monthly',
+    rates: { annual: '21,70', monthly: '1,65' },
     icon: 'M3 16v-4l2.5-5.5h13L21 12v4M3 12h18M5 16v2.5M19 16v2.5M3 16h18M7 14h.01M17 14h.01',
   },
   imovel: {
     title: 'Financiar Imóvel',
     text: 'Entrada mínima de 20% e prazo sugerido de 360 meses.',
     term: '360',
+    asset: '350.000,00',
+    period: 'annual',
+    rates: { annual: '10,49', monthly: '0,83' },
     icon: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5',
   },
 }
@@ -294,9 +311,35 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
   function start(choice: AssetType | null) {
     reset()
     setGoal(choice)
-    setForm({ ...EMPTY, term_months: choice ? GOALS[choice].term : '' })
+    const preset = choice && GOALS[choice]
+    setForm(
+      preset
+        ? {
+            ...EMPTY,
+            asset_value: preset.asset,
+            term_months: preset.term,
+            rate_period: preset.period,
+            rate_percent: preset.rates[preset.period],
+          }
+        : EMPTY,
+    )
     setPercent(MIN_DOWN)
     setExtras([])
+  }
+
+  // A taxa de referência acompanha a troca de período; uma taxa digitada fica como está.
+  function setPeriod(period: 'annual' | 'monthly') {
+    reset()
+    setForm((current) => {
+      const rates = goal && GOALS[goal].rates
+      const untouched =
+        rates && current.rate_percent === rates[current.rate_period as 'annual' | 'monthly']
+      return {
+        ...current,
+        rate_period: period,
+        rate_percent: untouched ? rates[period] : current.rate_percent,
+      }
+    })
   }
 
   const setMoney = (key: 'asset_value' | 'monthly_income') => (value: string) => {
@@ -393,7 +436,7 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
           <label>
             Valor do bem (R$)
             <MoneyInput
-              placeholder={goal === 'auto' ? '50.000,00' : '300.000,00'}
+              placeholder={GOALS[goal].asset}
               value={form.asset_value}
               onChange={setMoney('asset_value')}
             />
@@ -401,7 +444,7 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
           <label>
             Entrada (R$)
             <MoneyInput
-              placeholder={goal === 'auto' ? '10.000,00' : '60.000,00'}
+              placeholder={goal === 'auto' ? '12.000,00' : '70.000,00'}
               value={down}
               aria-invalid={belowMinimum || undefined}
               aria-describedby="entrada-resumo"
@@ -453,7 +496,10 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
           {field('Taxa de juros (%)', 'rate_percent', '10,5')}
           <label>
             Período da taxa
-            <select value={form.rate_period} onChange={set('rate_period')}>
+            <select
+              value={form.rate_period}
+              onChange={(e) => setPeriod(e.target.value as 'annual' | 'monthly')}
+            >
               <option value="annual">Ao ano</option>
               <option value="monthly">Ao mês</option>
             </select>
@@ -484,6 +530,9 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
               onChange={setMoney('monthly_income')}
             />
           </label>
+          {form.rate_percent === GOALS[goal].rates[form.rate_period as 'annual' | 'monthly'] && (
+            <p className={styles.full}>Taxa média de referência pré-preenchida (editável).</p>
+          )}
         </fieldset>
 
         <fieldset>
@@ -548,7 +597,7 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
             type="button"
             onClick={() => start(goal)}
           >
-            Limpar
+            Restaurar valores
           </button>
         </p>
       </form>

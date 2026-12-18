@@ -273,6 +273,12 @@ export function Goals({ onUsed }: { onUsed?: () => void }) {
     if (next === 'guided') setForm((current) => ({ ...current, months: current.months || '24' }))
   }
 
+  // Meta de um milhão já calculada; prazo e valor inicial ficam para ajustar.
+  function firstMillion() {
+    choose('guided')
+    setForm((current) => ({ ...current, target_amount: '1.000.000,00', months: '120' }))
+  }
+
   const amount = (label: string, name: keyof Form, placeholder: string) => (
     <label>
       {label}
@@ -300,6 +306,7 @@ export function Goals({ onUsed }: { onUsed?: () => void }) {
         rendimento nem recomendação de investimento.
       </p>
       {mode === null ? (
+        <>
         <div className={styles.goals}>
           {(Object.keys(MODES) as Mode[]).map((item) => (
             <button key={item} type="button" onClick={() => choose(item)}>
@@ -311,6 +318,17 @@ export function Goals({ onUsed }: { onUsed?: () => void }) {
             </button>
           ))}
         </div>
+        <button type="button" className={styles.million} onClick={firstMillion}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 5M17 6h3a3 3 0 0 1-3 5M12 14v4M8 21h8M9.500 21v-3h5v3" />
+          </svg>
+          <span>
+            <strong>Primeiro Milhão</strong>
+            <small>Simule quanto investir por mês para conquistar R$ 1.000.000,00</small>
+          </span>
+          <i aria-hidden="true">→</i>
+        </button>
+        </>
       ) : (
         <>
           <p className={styles.row}>

@@ -27,6 +27,7 @@ const CATEGORIES: Record<string, string> = {
   lazer: 'Lazer',
   assinaturas: 'Assinaturas',
   compras: 'Compras',
+  seguros: 'Seguros',
   tarifas: 'Tarifas',
   outros: 'Outros',
 }
@@ -511,7 +512,7 @@ export function Invoice({ onUsed }: { onUsed?: () => void }) {
           <legend>Opcional</legend>
           {amount('Quanto você ganha por mês? (Opcional)', 'monthly_income', '5.000,00')}
           {amount('Orçamento mensal (R$)', 'monthly_budget', '3.000,00')}
-          {amount('Total da fatura (R$)', 'declared_total', '1.611,50')}
+          {amount('Total da fatura (R$)', 'declared_total', '3.000,00')}
         </fieldset>
 
         <details open={optionsOpen} onToggle={(e) => setOptionsOpen(e.currentTarget.open)}>

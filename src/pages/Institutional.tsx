@@ -86,7 +86,7 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
         <li>
           Ficam guardadas apenas durante a sessão a sua escolha de não ver novamente o aviso do
           LinkedIn e as últimas cotações de câmbio e criptomoedas. No armazenamento local ficam as
-          últimas taxas do Banco Central e a sua escolha de silenciar o som dos downloads.
+          últimas taxas do Banco Central.
         </li>
         <li>O CSV que você exportar é gravado no seu computador e fica sob sua responsabilidade.</li>
       </ul>

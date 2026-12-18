@@ -1,22 +1,4 @@
 // Acorde curto sintetizado no navegador: sem arquivo de áudio nem serviço externo.
-const MUTE_KEY = 'melofin:sem-som'
-
-export function isMuted() {
-  try {
-    return localStorage.getItem(MUTE_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-export function setMuted(muted: boolean) {
-  try {
-    localStorage.setItem(MUTE_KEY, muted ? '1' : '0')
-  } catch {
-    // sem armazenamento: a escolha vale só até fechar a página
-  }
-}
-
 let context: AudioContext | null = null
 
 /** Chamar no clique: o navegador só libera áudio a partir de um gesto. */
@@ -31,7 +13,7 @@ export function prepareChime() {
 
 /** Mi maior em arpejo (Mi, Sol#, Si, Mi), com cauda suave. */
 export function playChime() {
-  if (!context || isMuted()) return
+  if (!context) return
   const start = context.currentTime + 0.02
   for (const [index, frequency] of [659.25, 830.61, 987.77, 1318.51].entries()) {
     const at = start + index * 0.07
