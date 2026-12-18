@@ -73,19 +73,14 @@
   border-left: 1px solid var(--color-border);
 }
 
-.badge {
-  display: flex;
-  flex-direction: column;
+.more {
   margin-right: var(--space-1);
-  text-decoration: none;
   padding: 0 var(--space-2);
-  font-size: 0.6875rem;
-  line-height: 1.4;
-  text-align: center;
+  white-space: nowrap;
+  text-decoration: none;
   color: var(--color-muted);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
 }
+.more:hover { color: var(--color-text); }
 
 .ticker button {
   display: grid;
@@ -114,7 +109,6 @@
 /* Telas estreitas: controles em uma linha fina, para a faixa usar a largura toda. */
 @media (max-width: 40rem) {
   .strip { flex-direction: column; }
-  .badge { min-width: 0; }
   .controls {
     justify-content: flex-end;
     padding-block: var(--space-1);

@@ -53,7 +53,7 @@ function Items({ rows, pending, copy }: ItemsProps) {
 }
 
 // Só os indicadores que fazem sentido numa faixa; os demais ficam na área de Mercado.
-const TICKER_INDICATORS = ['selic_target', 'cdi']
+const TICKER_INDICATORS = ['selic_target', 'cdi', 'ipca_12m']
 
 export function MarketTicker({ onNavigate }: { onNavigate: (path: string) => void }) {
   const [paused, setPaused] = useState(false)
@@ -68,15 +68,6 @@ export function MarketTicker({ onNavigate }: { onNavigate: (path: string) => voi
     !currencies.data && (currencies.loading ? 'carregando câmbio…' : 'câmbio indisponível'),
     !indicators.data && (indicators.loading ? 'carregando Selic…' : 'Selic indisponível'),
   ].filter((text) => text !== false)
-  const sources = [
-    currencies.data && `Câmbio/Cripto: ${currencies.data.demo ? 'DEMONSTRAÇÃO' : currencies.data.source}`,
-    indicators.data && `Selic/CDI: ${indicators.data.demo ? 'DEMONSTRAÇÃO' : 'Banco Central'}`,
-    // Os valores anteriores continuam na faixa; o aviso diz que são antigos.
-    (currencies.data && currencies.error) || (indicators.data && indicators.error)
-      ? 'Falha ao atualizar'
-      : null,
-  ].filter(Boolean)
-
   function reload() {
     currencies.reload()
     indicators.reload()
@@ -93,7 +84,7 @@ export function MarketTicker({ onNavigate }: { onNavigate: (path: string) => voi
         </div>
         <div className={styles.controls}>
           <a
-            className={styles.badge}
+            className={styles.more}
             href="/mercado"
             title="Ver fonte e horário de cada valor"
             onClick={(event) => {
@@ -102,10 +93,7 @@ export function MarketTicker({ onNavigate }: { onNavigate: (path: string) => voi
               onNavigate('/mercado')
             }}
           >
-            {sources.map((text) => (
-              <span key={String(text)}>{text}</span>
-            ))}
-            <span>Ver Mercado</span>
+            Mercado →
           </a>
           <button
             type="button"

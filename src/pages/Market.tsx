@@ -53,12 +53,11 @@ export function Market() {
     <>
       <h1>Mercado</h1>
       <p>
-        Indicadores e cotações com fonte e horário. Nada é em tempo real nem é recomendação. “Demonstração” indica valores fictícios; “Indisponível” fica sem
-        valor.
+        Câmbio, criptomoedas e indicadores com fonte e horário. Nada é em tempo real nem é
+        recomendação.
       </p>
+      <Group id="currencies" title="Câmbio e cripto" />
       <Group id="indicators" title="Indicadores" />
-      <Group id="currencies" title="Moedas e criptomoedas" />
-      <Group id="stocks" title="Ações" />
     </>
   )
 }

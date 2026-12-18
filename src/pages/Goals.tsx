@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { GoalActionPlan } from '../components/GoalActionPlan.tsx'
 import { LineChart } from '../components/LineChart.tsx'
 import type { Series } from '../components/LineChart.tsx'
 import { PdfButton } from '../components/PdfButton.tsx'
@@ -112,6 +113,7 @@ function Result({ result, request }: { result: GoalResponse; request: GoalReques
   return (
     <div className={styles.result}>
       <p>{SOLVED[result.solved_for]}</p>
+      <GoalActionPlan result={result} request={request} names={PRODUCTS} />
       <DataTable
         caption="Comparação"
         rows={result.scenarios}

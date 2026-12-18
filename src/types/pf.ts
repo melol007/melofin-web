@@ -102,6 +102,12 @@ export type GoalScenario = {
   custody_fee: string | null
   net_balance: string | null
   net_gain: string | null
+  /** Só quando aporte, prazo e meta foram informados e a meta não é alcançada. */
+  action_plan: {
+    shortfall: string
+    required_contribution: string
+    months_needed: number | null
+  } | null
   /** Do mês 1 em diante; saldo bruto. */
   evolution: { month: number; contributed: string; gross_balance: string }[]
 }

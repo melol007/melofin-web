@@ -1,4 +1,4 @@
-// Contratos de /api/v1/market/{indicators,stocks}.
+// Contratos de /api/v1/market/indicators.
 
 type Feed = {
   mode: 'live_feed' | 'demonstration'
@@ -16,16 +16,5 @@ export type IndicatorsResponse = Feed & {
     status: 'published' | 'stale' | 'unavailable' | 'demo'
     value: string | null
     reference_date: string | null
-  })[]
-}
-
-export type StocksResponse = Feed & {
-  token_configured: boolean
-  items: (Cached & {
-    symbol: string
-    status: 'delayed' | 'stale' | 'unavailable' | 'demo'
-    price: string | null
-    change_percent: string | null
-    market_time: string | null
   })[]
 }

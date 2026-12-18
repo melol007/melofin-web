@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError } from './apiClient.ts'
 import { decimal, money } from './format.ts'
-import type { IndicatorsResponse, StocksResponse } from '../types/market.ts'
+import type { IndicatorsResponse } from '../types/market.ts'
 
-export type GroupKey = 'indicators' | 'currencies' | 'stocks'
+export type GroupKey = 'indicators' | 'currencies'
 
 export type MarketRow = {
   id: string
@@ -67,7 +67,6 @@ const INDICATOR_SHORT: Record<string, string> = {
   cdi: 'CDI',
   ipca_month: 'IPCA MÊS',
   ipca_12m: 'IPCA 12M',
-  tr: 'TR',
 }
 
 const source = (data: { source: string | null }) => data.source ?? 'Dados fictícios (demonstração)'
@@ -83,7 +82,8 @@ function indicators(data: IndicatorsResponse): MarketGroup {
     key: 'indicators',
     title: 'Indicadores',
     note: 'Séries do Banco Central. A referência é a data da série; a variação não é informada.',
-    rows: data.items.map((item) => ({
+    // Só Selic, CDI e IPCA; a chave de INDICATOR_SHORT é a lista do que aparece.
+    rows: data.items.filter((item) => item.id in INDICATOR_SHORT).map((item) => ({
       id: item.id,
       name: item.name,
       short: INDICATOR_SHORT[item.id] ?? item.name,
@@ -91,29 +91,6 @@ function indicators(data: IndicatorsResponse): MarketGroup {
       unit: item.unit,
       change: null,
       reference: day(item.reference_date),
-      fetchedAt: item.fetched_at,
-      status: item.status,
-    })),
-  }
-}
-
-function stocks(data: StocksResponse): MarketGroup {
-  return {
-    ...base(data),
-    key: 'stocks',
-    title: 'Ações',
-    note:
-      data.mode === 'live_feed' && !data.token_configured
-        ? 'Sem token na fonte, só quatro ações de teste têm cotação.'
-        : 'Cotação em reais. A referência é o horário de mercado informado pela fonte.',
-    rows: data.items.map((item) => ({
-      id: item.symbol,
-      name: item.symbol,
-      short: item.symbol,
-      value: item.price === null ? null : money(item.price),
-      unit: 'R$ por ação',
-      change: item.change_percent === null ? null : Number(item.change_percent),
-      reference: moment(item.market_time),
       fetchedAt: item.fetched_at,
       status: item.status,
     })),
@@ -207,7 +184,6 @@ async function currencies(force: boolean): Promise<MarketGroup> {
 const LOADERS: Record<GroupKey, (force: boolean) => Promise<MarketGroup>> = {
   indicators: () => api.indicators().then(indicators),
   currencies,
-  stocks: () => api.stocks().then(stocks),
 }
 
 // Cache da aba: ao ir da Home para /mercado, os números são exatamente os mesmos.

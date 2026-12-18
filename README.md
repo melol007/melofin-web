@@ -19,8 +19,8 @@ As ferramentas PF geram relatório em PDF no back-end. As PJ exportam CSV no nav
 ## Dados de mercado
 
 A faixa da Home e `/mercado` leem os mesmos dados. Câmbio e cripto vêm da AwesomeAPI, direto
-pelo navegador, com cache de 5 minutos em `sessionStorage`. Indicadores e ações vêm das rotas
-`/api/v1/market/*`; em modo demonstração os valores são fictícios e a tela os marca como tal.
+pelo navegador, com cache de 5 minutos em `sessionStorage`. Selic, CDI e IPCA vêm de
+`/api/v1/market/indicators`. O site não mostra ações.
 
 ## Desenvolvimento
 

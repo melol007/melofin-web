@@ -18,7 +18,6 @@ const ENDPOINTS = [
   ['POST /api/v1/pf/fatura', 'Raio-X da fatura'],
   ['POST /api/v1/pf/fatura/pdf', 'Relatório em PDF da fatura'],
   ['GET /api/v1/market/indicators', 'Área de Mercado e faixa da Home'],
-  ['GET /api/v1/market/stocks', 'Área de Mercado'],
 ]
 
 const PAGES: Record<InstitutionalPath, ReactNode> = {
@@ -100,8 +99,8 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
       <p>
         Seu navegador também se conecta diretamente a dois serviços externos, que recebem o seu
         endereço IP: o Google Fonts, para carregar as fontes, e a AwesomeAPI, para as cotações de
-        câmbio e criptomoedas. Nenhum arquivo é enviado a eles. Os indicadores e as ações vêm da
-        API da MeloFin.
+        câmbio e criptomoedas. Nenhum arquivo é enviado a eles. Os indicadores vêm da API da
+        MeloFin.
       </p>
     </>
   ),
