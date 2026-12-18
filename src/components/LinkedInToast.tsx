@@ -21,24 +21,43 @@ function hideForSession() {
   }
 }
 
-/** Duas notas curtas e baixas. Não toca se a pessoa ainda não interagiu com a página. */
+/**
+ * Dois acordes curtos em subida (Sol-Dó, Dó-Mi), graves e baixos.
+ * Não toca se a pessoa ainda não interagiu com a página.
+ */
 function playChime() {
   if (!navigator.userActivation?.hasBeenActive || !window.AudioContext) return
   const audio = new AudioContext()
-  const notes = [660, 880]
-  notes.forEach((frequency, index) => {
-    const start = audio.currentTime + index * 0.12
-    const oscillator = audio.createOscillator()
-    const gain = audio.createGain()
-    oscillator.type = 'sine'
-    oscillator.frequency.value = frequency
-    gain.gain.setValueAtTime(0.0001, start)
-    gain.gain.exponentialRampToValueAtTime(0.05, start + 0.02)
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.35)
-    oscillator.connect(gain).connect(audio.destination)
-    oscillator.start(start)
-    oscillator.stop(start + 0.4)
-    if (index === notes.length - 1) oscillator.onended = () => void audio.close()
+  // O filtro tira o brilho da onda triangular.
+  const filter = audio.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.value = 1800
+  filter.connect(audio.destination)
+
+  const chords = [
+    [392, 523.25],
+    [523.25, 659.25],
+  ]
+  let playing = 0
+  chords.forEach((chord, step) => {
+    const start = audio.currentTime + 0.02 + step * 0.11
+    chord.forEach((frequency, voice) => {
+      const oscillator = audio.createOscillator()
+      const gain = audio.createGain()
+      oscillator.type = voice === 0 ? 'triangle' : 'sine'
+      oscillator.frequency.value = frequency
+      gain.gain.setValueAtTime(0, start)
+      gain.gain.linearRampToValueAtTime(0.03, start + 0.012)
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.5)
+      oscillator.connect(gain).connect(filter)
+      oscillator.start(start)
+      oscillator.stop(start + 0.55)
+      playing += 1
+      oscillator.onended = () => {
+        playing -= 1
+        if (playing === 0) void audio.close()
+      }
+    })
   })
 }
 

@@ -14,6 +14,7 @@ import type {
   FinancingRequest,
   FinancingResponse,
 } from '../types/pf.ts'
+import own from './Financing.module.css'
 import styles from './PfTool.module.css'
 
 const MAX_TERM = 420
@@ -176,6 +177,68 @@ function Schedule({ result }: { result: FinancingResponse }) {
   )
 }
 
+const months = (n: number) => `${n} ${n === 1 ? 'mês' : 'meses'}`
+
+/** O que a pessoa precisa saber primeiro, já com as amortizações extras abatidas. */
+function Highlights({ result }: { result: FinancingResponse }) {
+  return (
+    <>
+      {result.results.map(({ system, summary, amortization_impact: impact, ...rest }) => {
+        const fixed = system === 'price' && impact?.strategy !== 'reduce_payment'
+        const id = `resumo-${system}`
+        return (
+          <section key={system} aria-labelledby={id} className={own.highlight}>
+            <h2 id={id}>
+              {SYSTEMS[system].name} · {months(summary.months)}
+              {impact && impact.months_reduced > 0 && ' (novo prazo)'}
+            </h2>
+            {impact && (
+              <p className={own.saving}>
+                Você economiza <strong>{money(impact.interest_saved)}</strong>
+                {impact.months_reduced > 0 && ` e termina ${months(impact.months_reduced)} antes`}
+                {' '}em relação ao cenário sem amortização.
+              </p>
+            )}
+            <dl className={own.cards}>
+              <div className={own.total}>
+                <dt>Total a pagar</dt>
+                <dd>{money(summary.total_cost)}</dd>
+                <dd className={own.hint}>
+                  Entrada de {money(result.down_payment)} + parcelas
+                  {impact && ' e amortizações extras'}
+                </dd>
+              </div>
+              <div>
+                <dt>{fixed ? 'Parcela fixa' : 'Parcela inicial e final'}</dt>
+                <dd>
+                  {money(summary.first_payment)}
+                  {!fixed && <> → {money(summary.last_payment)}</>}
+                </dd>
+                {impact && Number(impact.payment_reduction) > 0 && impact.payment_with_extra && (
+                  <dd className={own.hint}>
+                    No mês {impact.reference_month}: {money(impact.payment_with_extra)}, ou{' '}
+                    {money(impact.payment_reduction)} a menos
+                  </dd>
+                )}
+              </div>
+              <div>
+                <dt>Total de juros</dt>
+                <dd>{money(summary.total_interest)}</dd>
+                <dd className={own.hint}>Custo do crédito além do valor do bem</dd>
+              </div>
+              <div>
+                <dt>Renda mínima (30%)</dt>
+                <dd>{money(rest.recommended_minimum_income)}</dd>
+                <dd className={own.hint}>Para a maior parcela caber no orçamento</dd>
+              </div>
+            </dl>
+          </section>
+        )
+      })}
+    </>
+  )
+}
+
 function Result({ result, request }: { result: FinancingResponse; request: FinancingRequest }) {
   const series = result.results.map((r) => ({
     ...SYSTEMS[r.system],
@@ -184,47 +247,14 @@ function Result({ result, request }: { result: FinancingResponse; request: Finan
 
   return (
     <div className={styles.result}>
+      <Highlights result={result} />
       <SummaryCards
         items={[
           { label: 'Valor financiado', value: money(result.financed_amount) },
           { label: 'Taxa mensal usada', value: `${decimal(result.monthly_rate_percent)}%` },
-          { label: 'Prazo', value: `${result.term_months} meses` },
+          { label: 'Prazo contratado', value: months(result.term_months) },
         ]}
       />
-      <section aria-labelledby="renda">
-        <h2 id="renda">Renda líquida mínima recomendada</h2>
-        <SummaryCards
-          items={result.results.map((r) => ({
-            label: `${SYSTEMS[r.system].name}: maior parcela em 30% da renda`,
-            value: money(r.recommended_minimum_income),
-          }))}
-        />
-      </section>
-      {result.results.some((r) => r.amortization_impact) && (
-        <section aria-labelledby="amortizacao" className={styles.impact}>
-          <h2 id="amortizacao">O que a amortização extra economizou</h2>
-          {result.results.map(
-            ({ system, amortization_impact: impact }) =>
-              impact && (
-                <div key={system}>
-                  <h3>{SYSTEMS[system].name}</h3>
-                  <SummaryCards
-                    items={[
-                      { label: 'Meses a menos no prazo', value: String(impact.months_reduced) },
-                      {
-                        label: impact.reference_month
-                          ? `Queda da parcela no mês ${impact.reference_month}`
-                          : 'Queda da parcela',
-                        value: money(impact.payment_reduction),
-                      },
-                      { label: 'Juros economizados', value: money(impact.interest_saved) },
-                    ]}
-                  />
-                </div>
-              ),
-          )}
-        </section>
-      )}
       <DataTable
         caption="Comparação"
         rows={result.results}
@@ -278,6 +308,8 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
   const [done, setDone] = useState<{ result: FinancingResponse; request: FinancingRequest } | null>(
     null,
   )
+  // Objeto novo a cada mudança nas amortizações: dispara o recálculo automático.
+  const [recalculate, setRecalculate] = useState<object | null>(null)
   const pending = useRef<AbortController | null>(null)
   const nextId = useRef(0)
 
@@ -289,6 +321,15 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
     setDone(null)
     setError('')
     setStatus('idle')
+    setRecalculate(null)
+  }
+
+  /** O resultado anterior fica na tela, esmaecido, até chegar o novo. */
+  function extrasChanged() {
+    pending.current?.abort()
+    setError('')
+    setStatus('idle')
+    setRecalculate({})
   }
 
   const set = (key: keyof Form) => (event: { target: { value: string } }) => {
@@ -348,16 +389,19 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
   }
 
   function setExtra(id: number, key: 'month' | 'amount', value: string) {
-    reset()
+    extrasChanged()
     setExtras((list) => list.map((e) => (e.id === id ? { ...e, [key]: value } : e)))
   }
 
-  async function simulate() {
-    reset()
+  async function simulate(keep = false) {
+    if (keep) pending.current?.abort()
+    else reset()
     const built = build({ ...form, down_payment: down }, extras)
     const request =
       belowMinimum ? `A entrada mínima é de ${MIN_DOWN}% do valor do bem.` : built
     if (typeof request === 'string') {
+      setDone(null)
+      setRecalculate(null)
       setError(request)
       setStatus('error')
       return
@@ -370,14 +414,26 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
       const result = await api.financing(request, controller.signal)
       if (controller.signal.aborted) return
       setDone({ result, request })
+      setRecalculate(null)
       setStatus('success')
       onUsed?.()
     } catch (failure) {
       if (controller.signal.aborted) return
+      setDone(null)
+      setRecalculate(null)
       setError(failure instanceof ApiError ? failure.message : 'Ocorreu um erro inesperado.')
       setStatus('error')
     }
   }
+
+  useEffect(() => {
+    // Linha pela metade: espera o mês e o valor.
+    if (!recalculate || extras.some((x) => Boolean(x.month) !== Boolean(x.amount))) return
+    const timer = setTimeout(() => void simulate(true), 500)
+    return () => clearTimeout(timer)
+    // Só as mudanças nas amortizações disparam; simulate lê o formulário atual.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recalculate])
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -558,7 +614,7 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
                 type="button"
                 aria-label={`Remover amortização extra ${index + 1}`}
                 onClick={() => {
-                  reset()
+                  extrasChanged()
                   setExtras((list) => list.filter((e) => e.id !== extra.id))
                 }}
               >
@@ -570,7 +626,6 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
             <button
               type="button"
               onClick={() => {
-                reset()
                 nextId.current += 1
                 setExtras((list) => [...list, { id: nextId.current, month: '', amount: '' }])
               }}
@@ -580,7 +635,13 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
             {extras.length > 0 && (
               <label>
                 Efeito da amortização
-                <select value={form.extra_strategy} onChange={set('extra_strategy')}>
+                <select
+                  value={form.extra_strategy}
+                  onChange={(e) => {
+                    extrasChanged()
+                    setForm((current) => ({ ...current, extra_strategy: e.target.value }))
+                  }}
+                >
                   <option value="reduce_term">Reduzir o prazo</option>
                   <option value="reduce_payment">Reduzir a parcela</option>
                 </select>
@@ -602,8 +663,12 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
         </p>
       </form>
       <UploadStatus status={status} error={error} onRetry={() => void simulate()} />
-      {done && <Result result={done.result} request={done.request} />}
-      {status === 'idle' && (
+      {done && (
+        <div className={recalculate ? styles.stale : undefined} aria-busy={recalculate !== null}>
+          <Result result={done.result} request={done.request} />
+        </div>
+      )}
+      {status === 'idle' && !done && (
         <EmptyState title="Nenhuma simulação ainda">
           Preencha o valor, a taxa e o prazo e clique em Simular.
         </EmptyState>
