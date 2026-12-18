@@ -44,11 +44,16 @@ export class ApiError extends Error {
   }
 }
 
+const FILE_TYPES = {
+  pdf: 'application/pdf',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+}
+
 async function request<T>(
   path: string,
   init: RequestInit,
   signal?: AbortSignal,
-  expect: 'json' | 'pdf' = 'json',
+  expect: 'json' | 'pdf' | 'xlsx' = 'json',
 ): Promise<T> {
   const timeout = AbortSignal.timeout(TIMEOUT_MS)
   let response: Response
@@ -59,7 +64,8 @@ async function request<T>(
       ...init,
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
-    if (expect === 'pdf' && response.headers.get('content-type')?.startsWith('application/pdf')) {
+    const type = response.headers.get('content-type') ?? ''
+    if (expect !== 'json' && type.startsWith(FILE_TYPES[expect])) {
       body = await response.blob()
     } else {
       // Erros vêm em JSON mesmo nas rotas de PDF.
@@ -98,7 +104,7 @@ async function request<T>(
     )
   }
 
-  if (body === null || typeof body !== 'object' || (expect === 'pdf' && !(body instanceof Blob))) {
+  if (body === null || typeof body !== 'object' || (expect !== 'json' && !(body instanceof Blob))) {
     throw new ApiError('invalid', 'A API devolveu uma resposta inesperada.', response.status)
   }
   return body as T
@@ -119,7 +125,7 @@ function form(fields: Record<string, string | number | File | null | undefined>)
   return data
 }
 
-function post<T>(path: string, body: FormData, signal?: AbortSignal, expect?: 'pdf') {
+function post<T>(path: string, body: FormData, signal?: AbortSignal, expect?: 'pdf' | 'xlsx') {
   return request<T>(path, { method: 'POST', body }, signal, expect)
 }
 
@@ -184,6 +190,9 @@ export const api = {
 
   invoicePdf: (files: File[], options: InvoiceOptions, signal?: AbortSignal) =>
     post<Blob>('/api/v1/pf/fatura/pdf', invoiceForm(files, options), signal, 'pdf'),
+
+  invoiceExcel: (files: File[], options: InvoiceOptions, signal?: AbortSignal) =>
+    post<Blob>('/api/v1/pf/fatura/excel', invoiceForm(files, options), signal, 'xlsx'),
 
   analyzeNFe: (file: File, signal?: AbortSignal) =>
     post<NFeAnalysisResponse>('/api/v1/fiscal/nfe/analyze', form({ file }), signal),

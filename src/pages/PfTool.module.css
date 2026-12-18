@@ -96,3 +96,11 @@
 .answer strong { font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
 .answer span,
 .answer small { color: var(--color-muted); }
+
+.upload { display: grid; gap: var(--space-4); align-items: start; }
+.upload small { display: block; color: var(--color-muted); font-weight: 400; }
+@media (min-width: 48rem) {
+  .upload { grid-template-columns: minmax(0, 1fr) 18rem; }
+}
+.full { width: 100%; margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
+.stale { opacity: 0.55; pointer-events: none; }

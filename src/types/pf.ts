@@ -5,6 +5,7 @@ export type InvoiceOptions = Partial<
   Record<
     | 'monthly_budget'
     | 'declared_total'
+    | 'monthly_income'
     | 'statement_date'
     | 'purchase_sign'
     | 'date_column'
@@ -38,7 +39,30 @@ export type InvoiceEntry = {
 
 export type InvoiceShare = { name: string; total: string; count: number; percent: string }
 
+export type IncomeAnalysis = {
+  monthly_income: string
+  months_considered: number
+  monthly_total: string
+  committed_percent: string
+  remaining: string
+  categories: {
+    name: string
+    monthly_total: string
+    percent: string
+    limit_percent: string
+    status: 'equilibrada' | 'atencao'
+  }[]
+  groups: {
+    name: 'essenciais' | 'estilo_de_vida' | 'poupanca'
+    percent: string
+    limit_percent: string
+    status: 'equilibrada' | 'atencao'
+  }[]
+  note: string
+}
+
 export type InvoiceResponse = {
+  income_analysis: IncomeAnalysis | null
   rules_version: string
   files: { index: number; status: 'read' | 'duplicate_file'; entries: number }[]
   summary: {

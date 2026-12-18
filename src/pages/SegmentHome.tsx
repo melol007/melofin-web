@@ -19,12 +19,25 @@ export function SegmentHome({ segment, onNavigate }: Props) {
         <ul className={styles.list}>
           {segment.tools.map((tool) => (
             <li key={tool.path}>
+              <span className={styles.icon} aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d={tool.icon} />
+                </svg>
+              </span>
               <h2>
                 <a href={tool.path} onClick={(event) => go(event, tool.path)}>
                   {tool.name}
                 </a>
               </h2>
               <p>{tool.text}</p>
+              <p className={styles.tags}>
+                <span>{tool.input}</span>
+                <b aria-label="gera">→</b>
+                <span>{tool.output}</span>
+              </p>
+              <span className={styles.arrow} aria-hidden="true">
+                Abrir <i>→</i>
+              </span>
             </li>
           ))}
         </ul>

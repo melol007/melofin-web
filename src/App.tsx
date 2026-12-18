@@ -56,7 +56,7 @@ const PAGES: Record<string, { title: string; summary: string }> = {
     summary: 'Comparação entre SAC e Price, com saldo devedor e relatório em PDF.',
   },
   '/pj': { title: 'Pessoa Jurídica', summary: '' },
-  '/mercado': { title: 'Mercado', summary: 'Indicadores e cotações com fonte e horário.' },
+  '/mercado': { title: 'Mercado', summary: 'Câmbio, criptomoedas e indicadores.' },
   '/sobre': { title: 'Sobre', summary: '' },
   '/privacidade': { title: 'Privacidade', summary: '' },
   '/documentacao': { title: 'Documentação', summary: '' },

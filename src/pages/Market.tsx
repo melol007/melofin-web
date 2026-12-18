@@ -1,8 +1,13 @@
 import { DataTable } from '../components/Results.tsx'
 import { ColdStartNotice, ErrorState } from '../components/UploadStatus.tsx'
-import { changeText, moment, STATUS, useMarket } from '../lib/market.ts'
-import type { GroupKey } from '../lib/market.ts'
+import { changeText, useMarket } from '../lib/market.ts'
+import type { GroupKey, MarketRow } from '../lib/market.ts'
 import styles from './Market.module.css'
+
+function Change({ value }: { value: number | null }) {
+  const tone = value === null || value === 0 ? undefined : value > 0 ? styles.up : styles.down
+  return <span className={tone}>{changeText(value)}</span>
+}
 
 function Group({ id, title }: { id: GroupKey; title: string }) {
   const { data, error, loading, reload } = useMarket(id)
@@ -25,9 +30,6 @@ function Group({ id, title }: { id: GroupKey; title: string }) {
       )}
       {data && (
         <>
-          <p>
-            <strong>Fonte:</strong> {data.source}. {data.note}
-          </p>
           {data.failure && <p role="alert">{data.failure}</p>}
           <DataTable
             caption={`${title}: valores`}
@@ -35,11 +37,16 @@ function Group({ id, title }: { id: GroupKey; title: string }) {
             columns={[
               { header: 'Nome', cell: (r) => r.name },
               { header: 'Valor', cell: (r) => r.value ?? '—', numeric: true },
-              { header: 'Variação', cell: (r) => changeText(r.change), numeric: true },
-              { header: 'Unidade', cell: (r) => r.unit },
-              { header: 'Referência da fonte', cell: (r) => r.reference ?? '—' },
-              { header: 'Consultado em', cell: (r) => moment(r.fetchedAt) ?? '—' },
-              { header: 'Situação', cell: (r) => STATUS[r.status] },
+              // O Banco Central não informa variação para os indicadores.
+              ...(id === 'currencies'
+                ? [
+                    {
+                      header: 'Variação',
+                      cell: (r: MarketRow) => <Change value={r.change} />,
+                      numeric: true,
+                    },
+                  ]
+                : []),
             ]}
           />
         </>
@@ -52,10 +59,7 @@ export function Market() {
   return (
     <>
       <h1>Mercado</h1>
-      <p>
-        Câmbio, criptomoedas e indicadores com fonte e horário. Nada é em tempo real nem é
-        recomendação.
-      </p>
+      <p>Dados do Banco Central e da AwesomeAPI. Informativo, não é recomendação.</p>
       <Group id="currencies" title="Câmbio e cripto" />
       <Group id="indicators" title="Indicadores" />
     </>

@@ -15,3 +15,5 @@
   background: var(--color-warning-soft);
   border-radius: var(--radius);
 }
+.up { color: #16a34a; }
+.down { color: #dc2626; }

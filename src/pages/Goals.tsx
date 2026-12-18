@@ -1,18 +1,32 @@
-import { useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { GoalActionPlan } from '../components/GoalActionPlan.tsx'
+import { MoneyInput } from '../components/MoneyInput.tsx'
 import { LineChart } from '../components/LineChart.tsx'
 import type { Series } from '../components/LineChart.tsx'
 import { PdfButton } from '../components/PdfButton.tsx'
-import { DataTable } from '../components/Results.tsx'
-import { EmptyState, UploadStatus } from '../components/UploadStatus.tsx'
-import type { Status } from '../components/UploadStatus.tsx'
+import { DataTable, SummaryCards } from '../components/Results.tsx'
 import { api, ApiError } from '../lib/apiClient.ts'
 import { decimal, money, parseMoney, parseRate } from '../lib/format.ts'
+import { loadRates } from '../lib/rates.ts'
 import type { GoalProduct, GoalRequest, GoalResponse, GoalScenario } from '../types/pf.ts'
 import styles from './PfTool.module.css'
 
 const MAX_MONTHS = 600
+const SLIDER_MONTHS = 360
+const WAIT_MS = 350
+type Mode = 'guided' | 'full'
+const MODES: Record<Mode, { title: string; text: string; icon: string }> = {
+  guided: {
+    title: 'Quero atingir uma Meta',
+    text: 'Diga o valor e o prazo: mostramos quanto guardar por mês.',
+    icon: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8M16 4h4v4',
+  },
+  full: {
+    title: 'Simulação Personalizada',
+    text: 'Combine aporte, prazo, valor inicial e meta como quiser.',
+    icon: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6',
+  },
+}
 const PRODUCTS: Record<GoalProduct, { name: string; color: string; dash?: string }> = {
   poupanca: { name: 'Poupança', color: '#008a6e' },
   cdb: { name: 'CDB', color: '#c2410c', dash: '8 4' },
@@ -113,7 +127,15 @@ function Result({ result, request }: { result: GoalResponse; request: GoalReques
   return (
     <div className={styles.result}>
       <p>{SOLVED[result.solved_for]}</p>
-      <GoalActionPlan result={result} request={request} names={PRODUCTS} />
+      <GoalActionPlan key={JSON.stringify(request)} result={result} request={request} names={PRODUCTS} />
+      {result.solved_for === 'monthly_contribution' && (
+        <SummaryCards
+          items={result.scenarios.map((s) => ({
+            label: `${PRODUCTS[s.product].name}: guarde por mês`,
+            value: money(s.monthly_contribution),
+          }))}
+        />
+      )}
       <DataTable
         caption="Comparação"
         rows={result.scenarios}
@@ -176,63 +198,96 @@ function Result({ result, request }: { result: GoalResponse; request: GoalReques
 }
 
 export function Goals({ onUsed }: { onUsed?: () => void }) {
+  const [mode, setMode] = useState<Mode | null>(null)
   const [form, setForm] = useState<Form>(EMPTY)
-  const [status, setStatus] = useState<Status>('idle')
+  const [ratesNote, setRatesNote] = useState('Buscando as taxas…')
   const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
   const [done, setDone] = useState<{ result: GoalResponse; request: GoalRequest } | null>(null)
-  const pending = useRef<AbortController | null>(null)
 
-  useEffect(() => () => pending.current?.abort(), [])
+  useEffect(() => {
+    const controller = new AbortController()
+    void loadRates(controller.signal).then(({ rates, fresh }) => {
+      if (controller.signal.aborted) return
+      // Só preenche o que a pessoa ainda não digitou.
+      setForm((current) => ({
+        ...current,
+        selic_annual_percent: current.selic_annual_percent || rates.selic,
+        tr_monthly_percent: current.tr_monthly_percent || rates.tr,
+        cdi_annual_percent: current.cdi_annual_percent || rates.cdi,
+        cdb_percent_of_cdi: current.cdb_percent_of_cdi || '100',
+      }))
+      setRatesNote(
+        fresh
+          ? 'Taxas preenchidas com os valores mais recentes do Banco Central. Pode editar.'
+          : 'Alguma série não respondeu: usamos o último valor conhecido. Pode editar.',
+      )
+    })
+    return () => controller.abort()
+  }, [])
 
-  // Qualquer mudança invalida o resultado: tela e PDF sempre batem com o formulário.
-  function reset() {
-    pending.current?.abort()
+  // No modo guiado o aporte é a resposta, então nunca é enviado.
+  const used = mode === 'guided' ? { ...form, monthly_contribution: '' } : form
+  const built = build(used)
+  // Sem Selic nem CDI não há produto para calcular: espera as taxas chegarem.
+  const hasRates = Boolean(used.selic_annual_percent || used.cdi_annual_percent)
+  const ready = hasRates && (mode !== 'guided' || Boolean(used.target_amount && used.months))
+  const key = mode && ready && typeof built !== 'string' ? JSON.stringify(built) : ''
+  const hint = mode && typeof built === 'string' ? built : ''
+  const stale = done !== null && JSON.stringify(done.request) !== key
+
+  useEffect(() => {
+    if (!key) return
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      const request = JSON.parse(key) as GoalRequest
+      try {
+        const result = await api.goals(request, controller.signal)
+        if (controller.signal.aborted) return
+        setError('')
+        setDone({ result, request })
+        onUsed?.()
+      } catch (failure) {
+        if (controller.signal.aborted) return
+        setDone(null)
+        setError(failure instanceof ApiError ? failure.message : 'Ocorreu um erro inesperado.')
+      }
+    }, WAIT_MS)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+    // onUsed muda a cada render do App e não deve disparar outra consulta.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, attempt])
+
+  function set(name: keyof Form, value: string) {
+    setError('')
+    setForm((current) => ({ ...current, [name]: value }))
+  }
+
+  function choose(next: Mode | null) {
+    setMode(next)
     setDone(null)
     setError('')
-    setStatus('idle')
+    if (next === 'guided') setForm((current) => ({ ...current, months: current.months || '24' }))
   }
 
-  async function plan() {
-    reset()
-    const request = build(form)
-    if (typeof request === 'string') {
-      setError(request)
-      setStatus('error')
-      return
-    }
-    const controller = new AbortController()
-    pending.current = controller
-    setStatus('processing')
-    try {
-      const result = await api.goals(request, controller.signal)
-      if (controller.signal.aborted) return
-      setDone({ result, request })
-      setStatus('success')
-      onUsed?.()
-    } catch (failure) {
-      if (controller.signal.aborted) return
-      setError(failure instanceof ApiError ? failure.message : 'Ocorreu um erro inesperado.')
-      setStatus('error')
-    }
-  }
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    void plan()
-  }
-
-  const field = (label: string, key: keyof Form, placeholder: string) => (
+  const amount = (label: string, name: keyof Form, placeholder: string) => (
+    <label>
+      {label}
+      <MoneyInput placeholder={placeholder} value={form[name]} onChange={(v) => set(name, v)} />
+    </label>
+  )
+  const field = (label: string, name: keyof Form, placeholder: string) => (
     <label>
       {label}
       <input
         inputMode="decimal"
         autoComplete="off"
         placeholder={placeholder}
-        value={form[key]}
-        onChange={(event) => {
-          reset()
-          setForm((current) => ({ ...current, [key]: event.target.value }))
-        }}
+        value={form[name]}
+        onChange={(event) => set(name, event.target.value)}
       />
     </label>
   )
@@ -241,45 +296,88 @@ export function Goals({ onUsed }: { onUsed?: () => void }) {
     <>
       <h1>Planejador de metas</h1>
       <p>
-        Compare poupança, CDB e Tesouro Selic com as taxas que você informar. São cenários
-        ilustrativos: não são promessa de rendimento nem recomendação de investimento.
+        Compare poupança, CDB e Tesouro Selic. São cenários ilustrativos: não são promessa de
+        rendimento nem recomendação de investimento.
       </p>
-      <form onSubmit={submit} noValidate>
-        <fieldset>
-          <legend>Meta: preencha ao menos dois entre aporte, prazo e meta</legend>
-          {field('Valor inicial (R$)', 'initial_amount', '1.000,00')}
-          {field('Aporte mensal (R$)', 'monthly_contribution', '500,00')}
-          {field('Prazo (meses)', 'months', '24')}
-          {field('Meta líquida (R$)', 'target_amount', '15.000,00')}
-        </fieldset>
-        <fieldset>
-          <legend>Taxas em %: cada produto só é calculado com as suas</legend>
-          {field('Selic ao ano', 'selic_annual_percent', 'Tesouro e poupança')}
-          {field('TR ao mês', 'tr_monthly_percent', 'poupança; pode ser 0')}
-          {field('CDI ao ano', 'cdi_annual_percent', 'CDB')}
-          {field('CDB em % do CDI', 'cdb_percent_of_cdi', '100')}
-        </fieldset>
-        <p>
-          <button type="submit" disabled={status === 'processing'}>
-            Projetar
-          </button>{' '}
-          <button
-            type="button"
-            onClick={() => {
-              reset()
-              setForm(EMPTY)
-            }}
-          >
-            Limpar
-          </button>
-        </p>
-      </form>
-      <UploadStatus status={status} error={error} onRetry={() => void plan()} />
-      {done && <Result result={done.result} request={done.request} />}
-      {status === 'idle' && (
-        <EmptyState title="Nenhuma projeção ainda">
-          Preencha a meta e as taxas e clique em Projetar.
-        </EmptyState>
+      {mode === null ? (
+        <div className={styles.goals}>
+          {(Object.keys(MODES) as Mode[]).map((item) => (
+            <button key={item} type="button" onClick={() => choose(item)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={MODES[item].icon} />
+              </svg>
+              <strong>{MODES[item].title}</strong>
+              <span>{MODES[item].text}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <>
+          <p className={styles.row}>
+            <strong>{MODES[mode].title}</strong>
+            <button type="button" onClick={() => choose(null)}>
+              Trocar modo
+            </button>
+          </p>
+          <form onSubmit={(event) => event.preventDefault()} noValidate>
+            <fieldset>
+              <legend>
+                {mode === 'guided'
+                  ? 'Sua meta'
+                  : 'Preencha ao menos dois entre aporte, prazo e meta'}
+              </legend>
+              {amount('Valor da meta (R$)', 'target_amount', '50.000,00')}
+              {amount('Quanto já tem (R$)', 'initial_amount', '5.000,00')}
+              {mode === 'full' && amount('Aporte mensal (R$)', 'monthly_contribution', '500,00')}
+              {mode === 'full' ? (
+                field('Prazo (meses)', 'months', '24')
+              ) : (
+                <div className={`${styles.down} ${styles.slider}`}>
+                  <label>
+                    Prazo: {form.months} meses
+                    <input
+                      type="range"
+                      min={1}
+                      max={SLIDER_MONTHS}
+                      value={Number(form.months) || 1}
+                      aria-valuetext={`${form.months} meses`}
+                      onChange={(event) => set('months', event.target.value)}
+                    />
+                  </label>
+                </div>
+              )}
+            </fieldset>
+            <fieldset>
+              <legend>Taxas em %</legend>
+              {field('Selic ao ano', 'selic_annual_percent', '13,75')}
+              {field('TR ao mês', 'tr_monthly_percent', '0,17')}
+              {field('CDI ao ano', 'cdi_annual_percent', '13,65')}
+              {field('CDB em % do CDI', 'cdb_percent_of_cdi', '100')}
+              <p className={styles.full}>{ratesNote}</p>
+            </fieldset>
+          </form>
+          {error && (
+            <p role="alert">
+              {error}{' '}
+              <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+                Tentar de novo
+              </button>
+            </p>
+          )}
+          <p role="status">
+            {hint ||
+              (mode === 'guided' && !form.target_amount
+                ? 'Informe o valor da meta para ver o aporte.'
+                : key && (!done || stale) && !error
+                  ? 'Calculando…'
+                  : '')}
+          </p>
+          {done && key && (
+            <div className={stale ? styles.stale : undefined} aria-busy={stale}>
+              <Result result={done.result} request={done.request} />
+            </div>
+          )}
+        </>
       )}
     </>
   )

@@ -35,7 +35,7 @@ function Items({ rows, pending, copy }: ItemsProps) {
   return (
     <ul className={copy ? styles.copy : undefined} aria-hidden={copy || undefined}>
       {rows.map((row) => (
-        <li key={row.id} title={row.reference ? `Referência: ${row.reference}` : undefined}>
+        <li key={row.id}>
           <strong>{row.short}</strong>
           <span>{row.value ?? 'indisponível'}</span>
           {row.change !== null && <Change value={row.change} />}
@@ -95,7 +95,7 @@ export function MarketTicker({ onNavigate }: { onNavigate: (path: string) => voi
           <a
             className={styles.more}
             href="/mercado"
-            title="Ver fonte e horário de cada valor"
+            title="Abrir a área de Mercado"
             onClick={(event) => {
               if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return
               event.preventDefault()

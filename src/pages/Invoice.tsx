@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { BarChart } from '../components/BarChart.tsx'
+import { IncomePanel } from '../components/IncomePanel.tsx'
 import { FileDropzone } from '../components/FileDropzone.tsx'
+import { MoneyInput } from '../components/MoneyInput.tsx'
 import { PdfButton } from '../components/PdfButton.tsx'
 import { DataTable, SummaryCards } from '../components/Results.tsx'
 import type { Sorting } from '../components/Results.tsx'
@@ -44,7 +46,7 @@ const FLAGS: Record<string, { label: string; test: (entry: InvoiceEntry) => bool
 // A API cita o nome do campo; aqui vai o rótulo que a pessoa vê.
 const MESSAGES: Record<string, string> = {
   statement_date_required:
-    'Há datas sem ano. Informe a data de fechamento da fatura nas opções de leitura.',
+    'Há datas sem ano. Informe a data de fechamento da fatura, ao lado do arquivo.',
   purchase_sign_required:
     'Não deu para saber o sinal das compras. Informe em "Nas compras, o valor é".',
 }
@@ -238,6 +240,7 @@ function Result({ result, sent }: { result: InvoiceResponse; sent: Sent }) {
           <strong>{money(summary.difference_to_declared)}</strong>.
         </p>
       )}
+      {result.income_analysis && <IncomePanel data={result.income_analysis} name={category} />}
       <BarChart
         label="Gastos por categoria"
         bars={result.by_category.map((s) => ({
@@ -287,12 +290,20 @@ function Result({ result, sent }: { result: InvoiceResponse; sent: Sent }) {
         ]}
       />
       <div>
-        <PdfButton
-          load={(signal) => api.invoicePdf(sent.files, sent.options, signal)}
-          filename="melofin-fatura.pdf"
-        />
+        <div className={styles.row}>
+          <PdfButton
+            load={(signal) => api.invoicePdf(sent.files, sent.options, signal)}
+            filename="melofin-fatura.pdf"
+          />
+          <PdfButton
+            load={(signal) => api.invoiceExcel(sent.files, sent.options, signal)}
+            filename="melofin-fatura.xlsx"
+            label="Baixar Planilha Excel (.xlsx)"
+            busyLabel="Gerando planilha…"
+          />
+        </div>
         <p>
-          O relatório lista todos os lançamentos, sem os filtros da tela.
+          O relatório e a planilha trazem todos os lançamentos, sem os filtros da tela.
         </p>
       </div>
       <Entries entries={result.entries} />
@@ -323,6 +334,7 @@ function Result({ result, sent }: { result: InvoiceResponse; sent: Sent }) {
 const EMPTY = {
   monthly_budget: '',
   declared_total: '',
+  monthly_income: '',
   statement_date: '',
   purchase_sign: '',
   date_column: '',
@@ -344,6 +356,7 @@ function build(form: Form): InvoiceOptions | string {
   for (const [key, label] of [
     ['monthly_budget', 'O orçamento mensal'],
     ['declared_total', 'O total da fatura'],
+    ['monthly_income', 'A renda mensal'],
   ] as const) {
     if (!options[key]) continue
     const value = parseMoney(options[key])
@@ -418,6 +431,19 @@ export function Invoice({ onUsed }: { onUsed?: () => void }) {
       setForm((current) => ({ ...current, [key]: event.target.value }))
     },
   })
+  const amount = (label: string, key: keyof Form, placeholder: string) => (
+    <label>
+      {label}
+      <MoneyInput
+        placeholder={placeholder}
+        value={form[key]}
+        onChange={(value) => {
+          reset()
+          setForm((current) => ({ ...current, [key]: value }))
+        }}
+      />
+    </label>
+  )
   const select = (label: string, key: keyof Form, choices: string[][]) => (
     <label>
       {label}
@@ -439,6 +465,7 @@ export function Invoice({ onUsed }: { onUsed?: () => void }) {
         arquivos fictícios ou anonimizados. Nada é gravado.
       </p>
       <form onSubmit={submit} noValidate>
+        <div className={styles.upload}>
         {files.length < MAX_FILES && (
           // A chave recria o campo depois de cada arquivo, para aceitar o próximo.
           <FileDropzone
@@ -453,6 +480,12 @@ export function Invoice({ onUsed }: { onUsed?: () => void }) {
             }}
           />
         )}
+          <label>
+            Data de fechamento ou vencimento da fatura
+            <input type="date" aria-describedby="data-fatura" {...bind('statement_date')} />
+            <small id="data-fatura">Necessária em PDF cujas datas vêm sem o ano.</small>
+          </label>
+        </div>
         {files.length > 0 && (
           <ul>
             {files.map((file, index) => (
@@ -476,24 +509,15 @@ export function Invoice({ onUsed }: { onUsed?: () => void }) {
 
         <fieldset>
           <legend>Opcional</legend>
-          <label>
-            Orçamento mensal (R$)
-            <input inputMode="decimal" autoComplete="off" {...bind('monthly_budget')} />
-          </label>
-          <label>
-            Total da fatura (R$)
-            <input inputMode="decimal" autoComplete="off" {...bind('declared_total')} />
-          </label>
+          {amount('Quanto você ganha por mês? (Opcional)', 'monthly_income', '5.000,00')}
+          {amount('Orçamento mensal (R$)', 'monthly_budget', '3.000,00')}
+          {amount('Total da fatura (R$)', 'declared_total', '1.611,50')}
         </fieldset>
 
         <details open={optionsOpen} onToggle={(e) => setOptionsOpen(e.currentTarget.open)}>
           <summary>Opções de leitura do arquivo</summary>
           <p>Use se a análise pedir. Os nomes de coluna são os cabeçalhos do CSV.</p>
           <div>
-            <label>
-              Data de fechamento (PDF)
-              <input type="date" {...bind('statement_date')} />
-            </label>
             {select('Nas compras, o valor é', 'purchase_sign', [
               ['', 'Automático'],
               ['positive', 'Positivo'],

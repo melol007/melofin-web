@@ -1,23 +1,74 @@
 .list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: var(--space-4);
   margin: var(--space-8) 0 0;
   padding: 0;
   list-style: none;
 }
 .list li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   padding: var(--space-6);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: 14px;
   box-shadow: var(--shadow-sm);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.list li:hover,
+.list li:focus-within {
+  transform: translateY(-3px);
+  border-color: var(--color-accent);
+  box-shadow: 0 14px 30px rgb(17 24 39 / 0.1);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--color-accent-soft);
+  border-radius: 12px;
+}
+.icon svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .list h2 {
-  margin: 0 0 var(--space-2);
+  margin: 0;
   font-size: var(--text-lg);
 }
-.list p {
-  margin: 0;
-  color: var(--color-muted);
+.list h2 a { color: var(--color-text); text-decoration: none; }
+/* O cartão inteiro é clicável, com um só link para o leitor de tela. */
+.list h2 a::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
+.list p { margin: 0; color: var(--color-muted); }
+.list .tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+.tags span {
+  padding: 2px var(--space-3);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+}
+.arrow { font-size: var(--text-sm); font-weight: 700; color: var(--color-accent); }
+.arrow i { display: inline-block; font-style: normal; transition: transform 0.2s; }
+.list li:hover .arrow i { transform: translateX(5px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .list li, .arrow i { transition: none; }
+  .list li:hover, .list li:focus-within, .list li:hover .arrow i { transform: none; }
 }
