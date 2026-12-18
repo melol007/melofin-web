@@ -18,7 +18,6 @@ const ENDPOINTS = [
   ['POST /api/v1/pf/fatura', 'Raio-X da fatura'],
   ['POST /api/v1/pf/fatura/pdf', 'Relatório em PDF da fatura'],
   ['GET /api/v1/market/indicators', 'Área de Mercado e faixa da Home'],
-  ['GET /api/v1/market/currencies', 'Área de Mercado e faixa da Home'],
   ['GET /api/v1/market/stocks', 'Área de Mercado'],
 ]
 
@@ -86,8 +85,8 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
       <ul>
         <li>Arquivos e resultados não são salvos no armazenamento do navegador.</li>
         <li>
-          Fica guardada apenas durante a sessão a sua escolha de não ver novamente o aviso do
-          LinkedIn.
+          Ficam guardadas apenas durante a sessão a sua escolha de não ver novamente o aviso do
+          LinkedIn e as últimas cotações de câmbio e criptomoedas.
         </li>
         <li>O CSV que você exportar é gravado no seu computador e fica sob sua responsabilidade.</li>
       </ul>
@@ -99,9 +98,10 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
         de envios.
       </p>
       <p>
-        Seu navegador também se conecta diretamente a um serviço externo, que recebe o seu
-        endereço IP: o Google Fonts, para carregar as fontes. Nenhum arquivo é enviado a ele. Os
-        dados de mercado vêm da API da MeloFin.
+        Seu navegador também se conecta diretamente a dois serviços externos, que recebem o seu
+        endereço IP: o Google Fonts, para carregar as fontes, e a AwesomeAPI, para as cotações de
+        câmbio e criptomoedas. Nenhum arquivo é enviado a eles. Os indicadores e as ações vêm da
+        API da MeloFin.
       </p>
     </>
   ),

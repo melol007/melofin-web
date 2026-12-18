@@ -53,8 +53,7 @@ export function Market() {
     <>
       <h1>Mercado</h1>
       <p>
-        Indicadores e cotações que a API da MeloFin entrega, com fonte e horário. Nada é em tempo
-        real nem é recomendação. “Demonstração” indica valores fictícios; “Indisponível” fica sem
+        Indicadores e cotações com fonte e horário. Nada é em tempo real nem é recomendação. “Demonstração” indica valores fictícios; “Indisponível” fica sem
         valor.
       </p>
       <Group id="indicators" title="Indicadores" />

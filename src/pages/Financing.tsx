@@ -1,17 +1,44 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { LineChart } from '../components/LineChart.tsx'
+import { MoneyInput } from '../components/MoneyInput.tsx'
 import { PdfButton } from '../components/PdfButton.tsx'
 import { DataTable, SummaryCards } from '../components/Results.tsx'
 import { EmptyState, UploadStatus } from '../components/UploadStatus.tsx'
 import type { Status } from '../components/UploadStatus.tsx'
 import { api, ApiError } from '../lib/apiClient.ts'
-import { decimal, money, parseMoney, parseRate } from '../lib/format.ts'
-import type { AmortizationSystem, FinancingRequest, FinancingResponse } from '../types/pf.ts'
+import { decimal, maskMoney, money, parseMoney, parseRate } from '../lib/format.ts'
+import type {
+  AmortizationSystem,
+  AssetType,
+  FinancingRequest,
+  FinancingResponse,
+} from '../types/pf.ts'
 import styles from './PfTool.module.css'
 
 const MAX_TERM = 420
 const PAGE_SIZE = 24
+const MIN_DOWN = 20
+const MAX_SLIDER = 90
+const GOALS: Record<AssetType, { title: string; text: string; term: string; icon: string }> = {
+  auto: {
+    title: 'Financiar Automóvel',
+    text: 'Entrada mínima de 20% e prazo sugerido de 48 meses.',
+    term: '48',
+    icon: 'M3 16v-4l2.5-5.5h13L21 12v4M3 12h18M5 16v2.5M19 16v2.5M3 16h18M7 14h.01M17 14h.01',
+  },
+  imovel: {
+    title: 'Financiar Imóvel',
+    text: 'Entrada mínima de 20% e prazo sugerido de 360 meses.',
+    term: '360',
+    icon: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5',
+  },
+}
+
+/** Centavos de um valor digitado; 0 quando vazio ou inválido. */
+const cents = (text: string) => Math.round(Number(parseMoney(text) ?? 0) * 100)
+const fromCents = (value: number) => maskMoney((value / 100).toFixed(2).replace('.', ','), true)
+const share = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
 const SYSTEMS: Record<AmortizationSystem, { name: string; color: string; dash?: string }> = {
   sac: { name: 'SAC', color: '#008a6e' },
   price: { name: 'Price', color: '#c2410c', dash: '6 4' },
@@ -147,6 +174,40 @@ function Result({ result, request }: { result: FinancingResponse; request: Finan
           { label: 'Prazo', value: `${result.term_months} meses` },
         ]}
       />
+      <section aria-labelledby="renda">
+        <h2 id="renda">Renda líquida mínima recomendada</h2>
+        <SummaryCards
+          items={result.results.map((r) => ({
+            label: `${SYSTEMS[r.system].name}: maior parcela em 30% da renda`,
+            value: money(r.recommended_minimum_income),
+          }))}
+        />
+      </section>
+      {result.results.some((r) => r.amortization_impact) && (
+        <section aria-labelledby="amortizacao" className={styles.impact}>
+          <h2 id="amortizacao">O que a amortização extra economizou</h2>
+          {result.results.map(
+            ({ system, amortization_impact: impact }) =>
+              impact && (
+                <div key={system}>
+                  <h3>{SYSTEMS[system].name}</h3>
+                  <SummaryCards
+                    items={[
+                      { label: 'Meses a menos no prazo', value: String(impact.months_reduced) },
+                      {
+                        label: impact.reference_month
+                          ? `Queda da parcela no mês ${impact.reference_month}`
+                          : 'Queda da parcela',
+                        value: money(impact.payment_reduction),
+                      },
+                      { label: 'Juros economizados', value: money(impact.interest_saved) },
+                    ]}
+                  />
+                </div>
+              ),
+          )}
+        </section>
+      )}
       <DataTable
         caption="Comparação"
         rows={result.results}
@@ -166,13 +227,6 @@ function Result({ result, request }: { result: FinancingResponse; request: Finan
               <strong>{SYSTEMS[r.system].name}:</strong> a primeira parcela compromete{' '}
               {decimal(r.income_commitment.first_payment_percent)}% da renda, e a maior,{' '}
               {decimal(r.income_commitment.highest_payment_percent)}%. {r.income_commitment.note}
-            </p>
-          )}
-          {r.extra_effect && (
-            <p>
-              <strong>{SYSTEMS[r.system].name}:</strong> as amortizações extras economizam{' '}
-              {money(r.extra_effect.interest_saved)} em juros e {r.extra_effect.months_saved}{' '}
-              mês(es).
             </p>
           )}
         </div>
@@ -197,7 +251,10 @@ function Result({ result, request }: { result: FinancingResponse; request: Finan
 }
 
 export function Financing({ onUsed }: { onUsed?: () => void }) {
+  const [goal, setGoal] = useState<AssetType | null>(null)
   const [form, setForm] = useState<Form>(EMPTY)
+  // Entrada definida pela barra (percentual) ou pelo valor digitado.
+  const [percent, setPercent] = useState<number | null>(MIN_DOWN)
   const [extras, setExtras] = useState<Extra[]>([])
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState('')
@@ -222,6 +279,31 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
     setForm((current) => ({ ...current, [key]: event.target.value }))
   }
 
+  const assetCents = cents(form.asset_value)
+  // Arredonda para cima, para os 20% nunca virarem 19,99%.
+  const down =
+    percent === null
+      ? form.down_payment
+      : assetCents
+        ? fromCents(Math.ceil((assetCents * percent) / 100))
+        : ''
+  const downCents = cents(down)
+  const downShare = percent ?? (assetCents ? (downCents * 100) / assetCents : 0)
+  const belowMinimum = assetCents > 0 && downCents * 100 < assetCents * MIN_DOWN
+
+  function start(choice: AssetType | null) {
+    reset()
+    setGoal(choice)
+    setForm({ ...EMPTY, term_months: choice ? GOALS[choice].term : '' })
+    setPercent(MIN_DOWN)
+    setExtras([])
+  }
+
+  const setMoney = (key: 'asset_value' | 'monthly_income') => (value: string) => {
+    reset()
+    setForm((current) => ({ ...current, [key]: value }))
+  }
+
   function setExtra(id: number, key: 'month' | 'amount', value: string) {
     reset()
     setExtras((list) => list.map((e) => (e.id === id ? { ...e, [key]: value } : e)))
@@ -229,12 +311,15 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
 
   async function simulate() {
     reset()
-    const request = build(form, extras)
+    const built = build({ ...form, down_payment: down }, extras)
+    const request =
+      belowMinimum ? `A entrada mínima é de ${MIN_DOWN}% do valor do bem.` : built
     if (typeof request === 'string') {
       setError(request)
       setStatus('error')
       return
     }
+    if (goal) request.asset_type = goal
     const controller = new AbortController()
     pending.current = controller
     setStatus('processing')
@@ -269,6 +354,26 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
     </label>
   )
 
+  if (goal === null) {
+    return (
+      <>
+        <h1>Simulador de financiamento</h1>
+        <p>O que você quer financiar?</p>
+        <div className={styles.goals}>
+          {(Object.keys(GOALS) as AssetType[]).map((key) => (
+            <button key={key} type="button" onClick={() => start(key)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={GOALS[key].icon} />
+              </svg>
+              <strong>{GOALS[key].title}</strong>
+              <span>{GOALS[key].text}</span>
+            </button>
+          ))}
+        </div>
+      </>
+    )
+  }
+
   return (
     <>
       <h1>Simulador de financiamento</h1>
@@ -276,11 +381,75 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
         Compare SAC e Price, com amortização extra. É uma simulação: não é proposta nem aprovação de
         crédito.
       </p>
+      <p className={styles.row}>
+        <strong>{GOALS[goal].title}</strong>
+        <button type="button" onClick={() => start(null)}>
+          Trocar objetivo
+        </button>
+      </p>
       <form onSubmit={submit} noValidate>
         <fieldset>
           <legend>Financiamento</legend>
-          {field('Valor do bem (R$)', 'asset_value', '300.000,00')}
-          {field('Entrada (R$)', 'down_payment', '60.000,00')}
+          <label>
+            Valor do bem (R$)
+            <MoneyInput
+              placeholder={goal === 'auto' ? '50.000,00' : '300.000,00'}
+              value={form.asset_value}
+              onChange={setMoney('asset_value')}
+            />
+          </label>
+          <label>
+            Entrada (R$)
+            <MoneyInput
+              placeholder={goal === 'auto' ? '10.000,00' : '60.000,00'}
+              value={down}
+              aria-invalid={belowMinimum || undefined}
+              aria-describedby="entrada-resumo"
+              onChange={(value) => {
+                reset()
+                setPercent(null)
+                setForm((current) => ({ ...current, down_payment: value }))
+              }}
+            />
+          </label>
+          <div className={styles.down}>
+            <label>
+              Percentual de entrada
+              <input
+                type="range"
+                min={MIN_DOWN}
+                max={MAX_SLIDER}
+                step={1}
+                value={Math.min(MAX_SLIDER, Math.max(MIN_DOWN, Math.round(downShare)))}
+                aria-valuetext={`${share.format(downShare)}%`}
+                onChange={(e) => {
+                  reset()
+                  setPercent(Number(e.target.value))
+                }}
+              />
+            </label>
+            <p id="entrada-resumo" aria-live="polite">
+              Entrada: {share.format(downShare)}%
+              {assetCents > 0 && ` (${money(downCents / 100)})`} · Valor financiado:{' '}
+              {share.format(Math.max(0, 100 - downShare))}%
+              {assetCents > 0 && ` (${money(Math.max(0, assetCents - downCents) / 100)})`}
+            </p>
+            {belowMinimum && (
+              <p role="alert">
+                A entrada mínima é de {MIN_DOWN}% (
+                {money(Math.ceil((assetCents * MIN_DOWN) / 100) / 100)}).{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    reset()
+                    setPercent(MIN_DOWN)
+                  }}
+                >
+                  Usar {MIN_DOWN}%
+                </button>
+              </p>
+            )}
+          </div>
           {field('Taxa de juros (%)', 'rate_percent', '10,5')}
           <label>
             Período da taxa
@@ -307,7 +476,14 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
               <option value="price">Só Price</option>
             </select>
           </label>
-          {field('Renda mensal (opcional)', 'monthly_income', '12.000,00')}
+          <label>
+            Renda mensal (opcional)
+            <MoneyInput
+              placeholder="12.000,00"
+              value={form.monthly_income}
+              onChange={setMoney('monthly_income')}
+            />
+          </label>
         </fieldset>
 
         <fieldset>
@@ -324,10 +500,9 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
               </label>
               <label>
                 Valor (R$)
-                <input
-                  inputMode="decimal"
+                <MoneyInput
                   value={extra.amount}
-                  onChange={(e) => setExtra(extra.id, 'amount', e.target.value)}
+                  onChange={(value) => setExtra(extra.id, 'amount', value)}
                 />
               </label>
               <button
@@ -371,11 +546,7 @@ export function Financing({ onUsed }: { onUsed?: () => void }) {
           </button>{' '}
           <button
             type="button"
-            onClick={() => {
-              reset()
-              setForm(EMPTY)
-              setExtras([])
-            }}
+            onClick={() => start(goal)}
           >
             Limpar
           </button>

@@ -1,4 +1,4 @@
-// Contratos de /api/v1/market/{indicators,currencies,stocks}.
+// Contratos de /api/v1/market/{indicators,stocks}.
 
 type Feed = {
   mode: 'live_feed' | 'demonstration'
@@ -7,17 +7,6 @@ type Feed = {
 }
 
 type Cached = { fetched_at: string | null }
-
-export type CurrenciesResponse = Feed & {
-  items: (Cached & {
-    symbol: string
-    name: string
-    status: 'delayed' | 'stale' | 'unavailable' | 'demo'
-    bid: string | null
-    change_percent: string | null
-    provider_time: string | null
-  })[]
-}
 
 export type IndicatorsResponse = Feed & {
   items: (Cached & {

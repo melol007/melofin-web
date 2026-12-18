@@ -14,6 +14,16 @@ export function parseMoney(text: string): string | null {
   return /^\d+(\.\d{1,2})?$/.test(value) ? value : null
 }
 
+/** Máscara de digitação: "50000" vira "50.000"; `complete` acrescenta os centavos. */
+export function maskMoney(text: string, complete = false): string {
+  const [whole, ...rest] = text.replace(/[^\d,]/g, '').split(',')
+  if (!whole && rest.length === 0) return ''
+  const grouped = whole.replace(/^0+(?=\d)/, '').slice(0, 10).replace(/\B(?=(\d{3})+(?!\d))/g, '.') || '0'
+  const cents = rest.join('').slice(0, 2)
+  if (complete) return `${grouped},${cents.padEnd(2, '0')}`
+  return rest.length > 0 ? `${grouped},${cents}` : grouped
+}
+
 /** Taxa em %: vírgula ou ponto são sempre decimais. */
 export function parseRate(text: string): string | null {
   const value = text.replace(/%|\s/g, '').replace(',', '.')

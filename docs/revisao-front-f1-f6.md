@@ -28,5 +28,6 @@ Data: 18/12/2026.
 
 ## Situação conhecida
 
-- Câmbio, cripto e ações aparecem como demonstração enquanto as fontes estiverem desligadas na API.
+- Atualização posterior: câmbio e cripto voltaram a vir da AwesomeAPI, direto do navegador.
+- As ações aparecem como demonstração enquanto a fonte estiver desligada na API.
 - Os indicadores do Banco Central não têm variação informada; a tela não a calcula.

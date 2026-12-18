@@ -204,10 +204,21 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* Tablet e desktop: marca, seletor no centro exato e atalhos. */
 @media (min-width: 48rem) {
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    column-gap: var(--space-3);
+  }
+  .brand { justify-self: start; }
   .segments {
     order: 0;
     width: auto;
-    margin: 0 0 0 var(--space-6);
+    margin: 0;
+  }
+  .social {
+    justify-self: end;
+    margin: 0;
   }
 }

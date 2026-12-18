@@ -18,9 +18,9 @@ As ferramentas PF geram relatório em PDF no back-end. As PJ exportam CSV no nav
 
 ## Dados de mercado
 
-A faixa da Home e `/mercado` leem as mesmas rotas `/api/v1/market/*`; o navegador não consulta
-fontes externas. A API informa o modo de cada grupo. Em modo demonstração os valores são
-fictícios e a tela os marca como tal. Quem liga ou desliga cada fonte é a configuração da API.
+A faixa da Home e `/mercado` leem os mesmos dados. Câmbio e cripto vêm da AwesomeAPI, direto
+pelo navegador, com cache de 5 minutos em `sessionStorage`. Indicadores e ações vêm das rotas
+`/api/v1/market/*`; em modo demonstração os valores são fictícios e a tela os marca como tal.
 
 ## Desenvolvimento
 

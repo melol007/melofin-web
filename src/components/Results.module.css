@@ -112,3 +112,6 @@
   background: none;
   border: 0;
 }
+
+/* Valores não quebram no meio: "13,75%" fica numa linha. */
+td.numeric { white-space: nowrap; }

@@ -129,7 +129,10 @@ export type FinancingRequest = {
   extra_amortizations?: { month: number; amount: string }[]
   extra_strategy?: 'reduce_term' | 'reduce_payment'
   monthly_income?: string
+  asset_type?: AssetType
 }
+
+export type AssetType = 'auto' | 'imovel'
 
 export type ScheduleRow = {
   month: number
@@ -166,6 +169,16 @@ export type FinancingResponse = {
       note: string
     } | null
     extra_effect: { interest_saved: string; months_saved: number } | null
+    recommended_minimum_income: string
+    amortization_impact: {
+      strategy: 'reduce_term' | 'reduce_payment'
+      months_reduced: number
+      interest_saved: string
+      reference_month: number | null
+      payment_without_extra: string | null
+      payment_with_extra: string | null
+      payment_reduction: string
+    } | null
     schedule: ScheduleRow[]
   }[]
   assumptions: string[]

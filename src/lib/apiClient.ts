@@ -6,7 +6,7 @@ import type {
   RTCCheckResponse,
   ThreeWayResponse,
 } from '../types/api.ts'
-import type { CurrenciesResponse, IndicatorsResponse, StocksResponse } from '../types/market.ts'
+import type { IndicatorsResponse, StocksResponse } from '../types/market.ts'
 import type {
   FinancingRequest,
   FinancingResponse,
@@ -165,9 +165,6 @@ export type ThreeWayOptions = CsvOptions & {
 export const api = {
   indicators: (signal?: AbortSignal) =>
     request<IndicatorsResponse>('/api/v1/market/indicators', { method: 'GET' }, signal),
-
-  currencies: (signal?: AbortSignal) =>
-    request<CurrenciesResponse>('/api/v1/market/currencies', { method: 'GET' }, signal),
 
   stocks: (signal?: AbortSignal) =>
     request<StocksResponse>('/api/v1/market/stocks', { method: 'GET' }, signal),

@@ -292,7 +292,7 @@ function Result({ result, sent }: { result: InvoiceResponse; sent: Sent }) {
           filename="melofin-fatura.pdf"
         />
         <p>
-          O relatório usa todos os lançamentos, sem os filtros da tela, e lista até 500 deles.
+          O relatório lista todos os lançamentos, sem os filtros da tela.
         </p>
       </div>
       <Entries entries={result.entries} />
