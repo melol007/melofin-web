@@ -53,7 +53,15 @@ function Items({ rows, pending, copy }: ItemsProps) {
 }
 
 // Só os indicadores que fazem sentido numa faixa; os demais ficam na área de Mercado.
-const TICKER_INDICATORS = ['selic_target', 'cdi', 'ipca_12m']
+const TICKER_INDICATORS = ['selic_target', 'cdi']
+
+/** IPCA em 12 meses; se a série não vier, o do mês, para a faixa nunca mostrar um vazio. */
+function ipca(rows: MarketRow[]) {
+  const found = ['ipca_12m', 'ipca_month']
+    .map((id) => rows.find((row) => row.id === id && row.value !== null))
+    .find(Boolean)
+  return found ? [found] : []
+}
 
 export function MarketTicker({ onNavigate }: { onNavigate: (path: string) => void }) {
   const [paused, setPaused] = useState(false)
@@ -63,6 +71,7 @@ export function MarketTicker({ onNavigate }: { onNavigate: (path: string) => voi
   const rows = [
     ...(currencies.data?.rows ?? []),
     ...(indicators.data?.rows.filter((row) => TICKER_INDICATORS.includes(row.id)) ?? []),
+    ...ipca(indicators.data?.rows ?? []),
   ]
   const pending = [
     !currencies.data && (currencies.loading ? 'carregando câmbio…' : 'câmbio indisponível'),
