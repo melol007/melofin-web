@@ -1,0 +1,42 @@
+.chart {
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.chart figcaption {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.chart svg { display: block; touch-action: pan-y; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.grid { stroke: var(--color-border); }
+.cursor { stroke: var(--color-muted); }
+.dot { stroke: var(--color-surface); stroke-width: 2; }
+.tick {
+  fill: var(--color-muted);
+  font-size: 12px;
+}
+.readout {
+  margin: var(--space-2) 0 0;
+  min-height: 1.6em;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}

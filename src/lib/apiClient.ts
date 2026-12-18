@@ -7,6 +7,7 @@ import type {
   RTCCheckResponse,
   ThreeWayResponse,
 } from '../types/api.ts'
+import type { FinancingRequest, FinancingResponse } from '../types/pf.ts'
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
 const TIMEOUT_MS = 90_000 // cobre o cold start do Render
@@ -36,7 +37,12 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit, signal?: AbortSignal): Promise<T> {
+async function request<T>(
+  path: string,
+  init: RequestInit,
+  signal?: AbortSignal,
+  expect: 'json' | 'pdf' = 'json',
+): Promise<T> {
   const timeout = AbortSignal.timeout(TIMEOUT_MS)
   let response: Response
   let body: unknown
@@ -46,11 +52,16 @@ async function request<T>(path: string, init: RequestInit, signal?: AbortSignal)
       ...init,
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
-    const text = await response.text()
-    try {
-      body = JSON.parse(text)
-    } catch {
-      body = null
+    if (expect === 'pdf' && response.headers.get('content-type')?.startsWith('application/pdf')) {
+      body = await response.blob()
+    } else {
+      // Erros vêm em JSON mesmo nas rotas de PDF.
+      const text = await response.text()
+      try {
+        body = JSON.parse(text)
+      } catch {
+        body = null
+      }
     }
   } catch (error) {
     if (signal?.aborted) throw error // cancelado por quem chamou
@@ -80,10 +91,15 @@ async function request<T>(path: string, init: RequestInit, signal?: AbortSignal)
     )
   }
 
-  if (body === null || typeof body !== 'object') {
+  if (body === null || typeof body !== 'object' || (expect === 'pdf' && !(body instanceof Blob))) {
     throw new ApiError('invalid', 'A API devolveu uma resposta inesperada.', response.status)
   }
   return body as T
+}
+
+function postJson<T>(path: string, body: object, signal?: AbortSignal, expect?: 'pdf') {
+  const headers = { 'Content-Type': 'application/json' }
+  return request<T>(path, { method: 'POST', headers, body: JSON.stringify(body) }, signal, expect)
 }
 
 /** Monta o multipart. O boundary é definido pelo navegador: não informar Content-Type. */
@@ -135,6 +151,12 @@ export type ThreeWayOptions = CsvOptions & {
 export const api = {
   quotes: (signal?: AbortSignal) =>
     request<QuotesResponse>('/api/v1/market/quotes', { method: 'GET' }, signal),
+
+  financing: (body: FinancingRequest, signal?: AbortSignal) =>
+    postJson<FinancingResponse>('/api/v1/pf/financiamento', body, signal),
+
+  financingPdf: (body: FinancingRequest, signal?: AbortSignal) =>
+    postJson<Blob>('/api/v1/pf/financiamento/pdf', body, signal, 'pdf'),
 
   analyzeNFe: (file: File, signal?: AbortSignal) =>
     post<NFeAnalysisResponse>('/api/v1/fiscal/nfe/analyze', form({ file }), signal),

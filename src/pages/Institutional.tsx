@@ -11,6 +11,8 @@ const ENDPOINTS = [
   ['POST /api/v1/reconciliation/ofx-csv', 'Conciliação OFX + CSV'],
   ['POST /api/v1/audit/journal-anomalies', 'Audit Lens'],
   ['POST /api/v1/ap/three-way-match', 'AP Three-Way Match'],
+  ['POST /api/v1/pf/financiamento', 'Simulador de financiamento'],
+  ['POST /api/v1/pf/financiamento/pdf', 'Relatório em PDF da simulação'],
   ['GET /api/v1/market/quotes', 'Cotações de ações (demonstração); não usado pelo site'],
 ]
 
@@ -64,6 +66,11 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
         <li>A API não tem banco de dados e não grava os arquivos nem os resultados.</li>
         <li>Os registros da aplicação não recebem o conteúdo dos arquivos.</li>
       </ul>
+      <h2>Simulações</h2>
+      <p>
+        Os valores que você digita, como a renda mensal, são enviados à API para o cálculo e para o
+        PDF. Eles não são gravados.
+      </p>
       <h2>No seu navegador</h2>
       <ul>
         <li>Arquivos e resultados não são salvos no armazenamento do navegador.</li>
@@ -109,6 +116,7 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
       <ul>
         <li>5 MB por arquivo e 10 MB por envio.</li>
         <li>CSV e OFX: até 20.000 linhas ou lançamentos.</li>
+        <li>Financiamento: prazo de até 420 meses.</li>
         <li>ZIP: até 100 arquivos, de 2 MB cada.</li>
         <li>Até 30 envios por minuto por pessoa, dentro de um limite total do serviço.</li>
       </ul>
@@ -140,6 +148,10 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
           ou débito não é tratada como compra.
         </li>
         <li>Sinais de auditoria, inclusive Benford, não provam erro nem fraude.</li>
+        <li>
+          A simulação de financiamento não inclui seguros, tarifas, IOF ou correção do saldo, e não é
+          o custo efetivo total (CET).
+        </li>
         <li>
           As cotações podem ser fictícias, atrasadas ou estar indisponíveis, conforme indicado na
           tela. Nunca são em tempo real.

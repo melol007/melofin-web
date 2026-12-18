@@ -20,8 +20,15 @@ export const SEGMENTS: Segment[] = [
     short: 'PF',
     name: 'Pessoa Física',
     intro: 'Ferramentas para as finanças pessoais.',
-    tools: [],
-    planned: ['Simulador de financiamento', 'Planejador de metas', 'Raio-X da fatura'],
+    tools: [
+      {
+        path: '/pf/financiamento',
+        label: 'Financiamento',
+        name: 'Simulador de financiamento',
+        text: 'Compare SAC e Price, com amortização extra, saldo devedor e relatório em PDF.',
+      },
+    ],
+    planned: ['Planejador de metas', 'Raio-X da fatura'],
   },
   {
     key: 'pj',

@@ -4,7 +4,7 @@ import { MeloFinLogo } from './MeloFinLogo.tsx'
 import { SEGMENTS, segmentOf } from '../lib/segments.ts'
 import styles from './AppShell.module.css'
 
-const PJ_TOOLS = SEGMENTS.find((segment) => segment.key === 'pj')!.tools
+const ALL_TOOLS = SEGMENTS.flatMap((segment) => segment.tools)
 
 const FOOTER_PAGES = [
   { path: '/sobre', label: 'Sobre' },
@@ -154,8 +154,8 @@ export function AppShell({ pathname, onNavigate, children }: Props) {
               <p>Laboratório de ferramentas para finanças, controladoria, auditoria e TaxTech.</p>
             </div>
             <nav aria-labelledby="rodape-ferramentas">
-              <h2 id="rodape-ferramentas">Ferramentas PJ</h2>
-              <ul>{PJ_TOOLS.map(internal)}</ul>
+              <h2 id="rodape-ferramentas">Ferramentas</h2>
+              <ul>{ALL_TOOLS.map(internal)}</ul>
             </nav>
             <nav aria-labelledby="rodape-institucional">
               <h2 id="rodape-institucional">Institucional</h2>

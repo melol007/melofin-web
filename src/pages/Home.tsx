@@ -235,7 +235,7 @@ export function Home({ onNavigate }: Props) {
       <section className={styles.hero}>
         <div>
           <p className={styles.status}>
-            <span className={styles.pulse} aria-hidden="true" /> 5 ferramentas disponíveis · projeto educacional
+            <span className={styles.pulse} aria-hidden="true" /> 6 ferramentas disponíveis · projeto educacional
           </p>
           <h1>
             Um laboratório de ferramentas para{' '}

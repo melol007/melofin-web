@@ -3,6 +3,7 @@ import { AppShell } from './components/AppShell.tsx'
 import { Breadcrumbs } from './components/Breadcrumbs.tsx'
 import { LinkedInToast } from './components/LinkedInToast.tsx'
 import { AuditLens } from './pages/AuditLens.tsx'
+import { Financing } from './pages/Financing.tsx'
 import { FiscalXml } from './pages/FiscalXml.tsx'
 import { Home } from './pages/Home.tsx'
 import { Institutional } from './pages/Institutional.tsx'
@@ -39,6 +40,10 @@ const PAGES: Record<string, { title: string; summary: string }> = {
     summary: 'Relação entre XML de compra, contas a pagar e extrato bancário.',
   },
   '/pf': { title: 'Pessoa Física', summary: '' },
+  '/pf/financiamento': {
+    title: 'Simulador de financiamento',
+    summary: 'Comparação entre SAC e Price, com saldo devedor e relatório em PDF.',
+  },
   '/pj': { title: 'Pessoa Jurídica', summary: '' },
   '/mercado': { title: 'Mercado', summary: '' },
   '/sobre': { title: 'Sobre', summary: '' },
@@ -99,6 +104,8 @@ export default function App() {
           <Home onNavigate={navigate} />
         ) : hub ? (
           <SegmentHome segment={hub} onNavigate={navigate} />
+        ) : path === '/pf/financiamento' ? (
+          <Financing onUsed={() => setUsedTool(true)} />
         ) : path === '/fiscal' ? (
           <FiscalXml onUsed={() => setUsedTool(true)} />
         ) : path === '/rtc' ? (
