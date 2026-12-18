@@ -1,5 +1,79 @@
 // Contratos de Pessoa Física da melofin-api. Valores monetários são strings decimais.
 
+/** Campos opcionais do formulário, como a API os recebe. */
+export type InvoiceOptions = Partial<
+  Record<
+    | 'monthly_budget'
+    | 'declared_total'
+    | 'statement_date'
+    | 'purchase_sign'
+    | 'date_column'
+    | 'amount_column'
+    | 'description_column'
+    | 'delimiter'
+    | 'decimal_format'
+    | 'date_format'
+    | 'encoding',
+    string
+  >
+>
+
+export type InvoiceEntry = {
+  id: number
+  file: number
+  position: number
+  date: string
+  /** Compra positiva; estorno e pagamento negativos. */
+  amount: string
+  description: string
+  merchant: string
+  kind: 'purchase' | 'refund' | 'payment'
+  category: string
+  category_confidence: 'high' | 'medium' | 'low'
+  installment_number: number | null
+  installment_total: number | null
+  duplicate_status: 'confirmed' | 'possible' | null
+  atypical: boolean
+}
+
+export type InvoiceShare = { name: string; total: string; count: number; percent: string }
+
+export type InvoiceResponse = {
+  rules_version: string
+  files: { index: number; status: 'read' | 'duplicate_file'; entries: number }[]
+  summary: {
+    period_start: string
+    period_end: string
+    purchases: string
+    refunds: string
+    net_spending: string
+    payments: string
+    future_installments: string
+    declared_total: string | null
+    difference_to_declared: string | null
+  }
+  by_category: InvoiceShare[]
+  by_month: InvoiceShare[]
+  top_merchants: InvoiceShare[]
+  top_merchants_percent: string
+  recurring: {
+    merchant: string
+    months: string[]
+    typical_amount: string
+    confidence: 'high' | 'medium'
+  }[]
+  budget: {
+    month: string
+    spent: string
+    budget: string
+    used_percent: string
+    exceeded: boolean
+  }[]
+  entries: InvoiceEntry[]
+  issues: { file: number; position: number; code: string }[]
+  limitations: string[]
+}
+
 export type GoalProduct = 'poupanca' | 'cdb' | 'tesouro_selic'
 
 export type GoalRequest = {

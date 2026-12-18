@@ -33,8 +33,14 @@ export const SEGMENTS: Segment[] = [
         name: 'Planejador de metas',
         text: 'Aporte, prazo ou saldo em poupança, CDB e Tesouro Selic, com relatório em PDF.',
       },
+      {
+        path: '/pf/fatura',
+        label: 'Fatura',
+        name: 'Raio-X da fatura',
+        text: 'Categorias, recorrências e orçamento a partir de faturas em CSV, OFX ou PDF.',
+      },
     ],
-    planned: ['Raio-X da fatura'],
+    planned: [],
   },
   {
     key: 'pj',

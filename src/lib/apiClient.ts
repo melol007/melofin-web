@@ -12,6 +12,8 @@ import type {
   FinancingResponse,
   GoalRequest,
   GoalResponse,
+  InvoiceOptions,
+  InvoiceResponse,
 } from '../types/pf.ts'
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
@@ -117,8 +119,15 @@ function form(fields: Record<string, string | number | File | null | undefined>)
   return data
 }
 
-function post<T>(path: string, body: FormData, signal?: AbortSignal) {
-  return request<T>(path, { method: 'POST', body }, signal)
+function post<T>(path: string, body: FormData, signal?: AbortSignal, expect?: 'pdf') {
+  return request<T>(path, { method: 'POST', body }, signal, expect)
+}
+
+/** A rota da fatura recebe vários arquivos no mesmo campo. */
+function invoiceForm(files: File[], options: InvoiceOptions): FormData {
+  const data = form(options)
+  for (const file of files) data.append('files', file)
+  return data
 }
 
 export type CsvOptions = {
@@ -168,6 +177,12 @@ export const api = {
 
   goalsPdf: (body: GoalRequest, signal?: AbortSignal) =>
     postJson<Blob>('/api/v1/pf/metas/pdf', body, signal, 'pdf'),
+
+  invoice: (files: File[], options: InvoiceOptions, signal?: AbortSignal) =>
+    post<InvoiceResponse>('/api/v1/pf/fatura', invoiceForm(files, options), signal),
+
+  invoicePdf: (files: File[], options: InvoiceOptions, signal?: AbortSignal) =>
+    post<Blob>('/api/v1/pf/fatura/pdf', invoiceForm(files, options), signal, 'pdf'),
 
   analyzeNFe: (file: File, signal?: AbortSignal) =>
     post<NFeAnalysisResponse>('/api/v1/fiscal/nfe/analyze', form({ file }), signal),

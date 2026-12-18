@@ -15,6 +15,8 @@ const ENDPOINTS = [
   ['POST /api/v1/pf/financiamento/pdf', 'Relatório em PDF da simulação'],
   ['POST /api/v1/pf/metas', 'Planejador de metas'],
   ['POST /api/v1/pf/metas/pdf', 'Relatório em PDF da meta'],
+  ['POST /api/v1/pf/fatura', 'Raio-X da fatura'],
+  ['POST /api/v1/pf/fatura/pdf', 'Relatório em PDF da fatura'],
   ['GET /api/v1/market/quotes', 'Cotações de ações (demonstração); não usado pelo site'],
 ]
 
@@ -68,6 +70,11 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
         <li>A API não tem banco de dados e não grava os arquivos nem os resultados.</li>
         <li>Os registros da aplicação não recebem o conteúdo dos arquivos.</li>
       </ul>
+      <h2>Faturas</h2>
+      <p>
+        A fatura tem dados pessoais, como onde e quando você comprou. A API devolve as descrições
+        para mostrar na tela e no PDF, sem gravá-las. Prefira arquivos fictícios ou anonimizados.
+      </p>
       <h2>Simulações</h2>
       <p>
         Os valores que você digita, como a renda mensal, são enviados à API para o cálculo e para o
@@ -119,6 +126,7 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
         <li>5 MB por arquivo e 10 MB por envio.</li>
         <li>CSV e OFX: até 20.000 linhas ou lançamentos.</li>
         <li>Financiamento: prazo de até 420 meses. Metas: até 600 meses.</li>
+        <li>Fatura: até 5 arquivos e 5.000 lançamentos; PDF de até 30 páginas, sem OCR.</li>
         <li>ZIP: até 100 arquivos, de 2 MB cada.</li>
         <li>Até 30 envios por minuto por pessoa, dentro de um limite total do serviço.</li>
       </ul>
@@ -157,6 +165,10 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
         <li>
           O planejador de metas usa as taxas que você informa, constantes. Não considera inflação,
           risco de crédito, cobertura do FGC, preço de mercado nem come-cotas.
+        </li>
+        <li>
+          No Raio-X da fatura, categorias, recorrências, valores atípicos e parcelas futuras são
+          indícios. Confira o total com o da fatura.
         </li>
         <li>
           As cotações podem ser fictícias, atrasadas ou estar indisponíveis, conforme indicado na

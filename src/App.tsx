@@ -8,6 +8,7 @@ import { FiscalXml } from './pages/FiscalXml.tsx'
 import { Goals } from './pages/Goals.tsx'
 import { Home } from './pages/Home.tsx'
 import { Institutional } from './pages/Institutional.tsx'
+import { Invoice } from './pages/Invoice.tsx'
 import type { InstitutionalPath } from './pages/Institutional.tsx'
 import { Reconciliation } from './pages/Reconciliation.tsx'
 import { RtcReadiness } from './pages/RtcReadiness.tsx'
@@ -23,6 +24,10 @@ const PAGES: Record<string, { title: string; summary: string }> = {
   '/pf/metas': {
     title: 'Planejador de metas',
     summary: 'Poupança, CDB e Tesouro Selic, com evolução do saldo e relatório em PDF.',
+  },
+  '/pf/fatura': {
+    title: 'Raio-X da fatura',
+    summary: 'Categorias, recorrências e orçamento de faturas em CSV, OFX ou PDF.',
   },
   '/fiscal': {
     title: 'Fiscal XML Inspector',
@@ -113,6 +118,8 @@ export default function App() {
           <Financing onUsed={() => setUsedTool(true)} />
         ) : path === '/pf/metas' ? (
           <Goals onUsed={() => setUsedTool(true)} />
+        ) : path === '/pf/fatura' ? (
+          <Invoice onUsed={() => setUsedTool(true)} />
         ) : path === '/fiscal' ? (
           <FiscalXml onUsed={() => setUsedTool(true)} />
         ) : path === '/rtc' ? (

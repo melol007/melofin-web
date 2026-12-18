@@ -32,9 +32,15 @@ export type Column<T> = {
   header: string
   cell: (row: T) => ReactNode
   numeric?: boolean
+  /** Chave de ordenação: o cabeçalho vira botão quando a tabela recebe onSort. */
+  sort?: string
 }
 
+export type Sorting = { key: string; descending: boolean }
+
 type TableProps<T> = {
+  sorting?: Sorting
+  onSort?: (key: string) => void
   caption: string
   columns: Column<T>[]
   rows: T[]
@@ -42,7 +48,14 @@ type TableProps<T> = {
 }
 
 /** Em telas estreitas cada linha vira um bloco; os "role" preservam a semântica de tabela. */
-export function DataTable<T>({ caption, columns, rows, empty }: TableProps<T>) {
+export function DataTable<T>({
+  caption,
+  columns,
+  rows,
+  empty,
+  sorting,
+  onSort,
+}: TableProps<T>) {
   return (
     <table className={styles.table} role="table">
       <caption>{caption}</caption>
@@ -54,8 +67,22 @@ export function DataTable<T>({ caption, columns, rows, empty }: TableProps<T>) {
               scope="col"
               role="columnheader"
               className={column.numeric ? styles.numeric : undefined}
+              aria-sort={
+                sorting && column.sort === sorting.key
+                  ? sorting.descending
+                    ? 'descending'
+                    : 'ascending'
+                  : undefined
+              }
             >
-              {column.header}
+              {onSort && column.sort ? (
+                <button type="button" className={styles.sort} onClick={() => onSort(column.sort!)}>
+                  {column.header}
+                  {sorting?.key === column.sort && (sorting.descending ? ' ↓' : ' ↑')}
+                </button>
+              ) : (
+                column.header
+              )}
             </th>
           ))}
         </tr>
