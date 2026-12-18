@@ -5,8 +5,8 @@ import styles from './LineChart.module.css'
 export type Series = {
   name: string
   color: string
-  /** Traço tracejado: a identidade não depende só da cor. */
-  dashed?: boolean
+  /** Padrão do tracejado: a identidade não depende só da cor. */
+  dash?: string
   /** Valor em cada mês, a partir do mês 0. */
   values: number[]
 }
@@ -22,9 +22,15 @@ function ceiling(value: number) {
   return [1, 2, 2.5, 4, 5, 8, 10].map((n) => n * unit).find((n) => n >= value)!
 }
 
-type Props = { label: string; series: Series[]; format: (value: number) => string }
+type Props = {
+  label: string
+  series: Series[]
+  format: (value: number) => string
+  /** Texto para o mês posterior ao fim de uma série. */
+  missing?: string
+}
 
-export function LineChart({ label, series, format }: Props) {
+export function LineChart({ label, series, format, missing = 'quitado' }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(640)
   const [month, setMonth] = useState<number | null>(null)
@@ -72,7 +78,7 @@ export function LineChart({ label, series, format }: Props) {
                   d="M0 4h24"
                   stroke={s.color}
                   strokeWidth="2"
-                  strokeDasharray={s.dashed ? '6 4' : undefined}
+                  strokeDasharray={s.dash}
                 />
               </svg>
               {s.name}
@@ -119,7 +125,7 @@ export function LineChart({ label, series, format }: Props) {
               stroke={s.color}
               strokeWidth="2"
               strokeLinejoin="round"
-              strokeDasharray={s.dashed ? '6 4' : undefined}
+              strokeDasharray={s.dash}
               points={s.values.map((value, index) => `${x(index)},${y(value)}`).join(' ')}
             />
           ))}
@@ -138,10 +144,10 @@ export function LineChart({ label, series, format }: Props) {
       </div>
       <p className={styles.readout} aria-live="polite">
         {month === null
-          ? 'Passe o cursor ou toque no gráfico para ver o saldo de um mês.'
+          ? 'Passe o cursor ou toque no gráfico para ver os valores de um mês.'
           : `Mês ${month}: ` +
             series
-              .map((s) => `${s.name} ${month < s.values.length ? format(s.values[month]) : 'quitado'}`)
+              .map((s) => `${s.name} ${month < s.values.length ? format(s.values[month]) : missing}`)
               .join(' · ')}
       </p>
     </figure>

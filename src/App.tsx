@@ -5,6 +5,7 @@ import { LinkedInToast } from './components/LinkedInToast.tsx'
 import { AuditLens } from './pages/AuditLens.tsx'
 import { Financing } from './pages/Financing.tsx'
 import { FiscalXml } from './pages/FiscalXml.tsx'
+import { Goals } from './pages/Goals.tsx'
 import { Home } from './pages/Home.tsx'
 import { Institutional } from './pages/Institutional.tsx'
 import type { InstitutionalPath } from './pages/Institutional.tsx'
@@ -18,6 +19,10 @@ const PAGES: Record<string, { title: string; summary: string }> = {
   '/': {
     title: 'MeloFin Tech',
     summary: 'Laboratório de ferramentas de finanças, controladoria, auditoria e TaxTech.',
+  },
+  '/pf/metas': {
+    title: 'Planejador de metas',
+    summary: 'Poupança, CDB e Tesouro Selic, com evolução do saldo e relatório em PDF.',
   },
   '/fiscal': {
     title: 'Fiscal XML Inspector',
@@ -106,6 +111,8 @@ export default function App() {
           <SegmentHome segment={hub} onNavigate={navigate} />
         ) : path === '/pf/financiamento' ? (
           <Financing onUsed={() => setUsedTool(true)} />
+        ) : path === '/pf/metas' ? (
+          <Goals onUsed={() => setUsedTool(true)} />
         ) : path === '/fiscal' ? (
           <FiscalXml onUsed={() => setUsedTool(true)} />
         ) : path === '/rtc' ? (

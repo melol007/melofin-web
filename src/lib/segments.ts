@@ -27,8 +27,14 @@ export const SEGMENTS: Segment[] = [
         name: 'Simulador de financiamento',
         text: 'Compare SAC e Price, com amortização extra, saldo devedor e relatório em PDF.',
       },
+      {
+        path: '/pf/metas',
+        label: 'Metas',
+        name: 'Planejador de metas',
+        text: 'Aporte, prazo ou saldo em poupança, CDB e Tesouro Selic, com relatório em PDF.',
+      },
     ],
-    planned: ['Planejador de metas', 'Raio-X da fatura'],
+    planned: ['Raio-X da fatura'],
   },
   {
     key: 'pj',

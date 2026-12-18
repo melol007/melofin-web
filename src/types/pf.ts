@@ -1,5 +1,47 @@
 // Contratos de Pessoa Física da melofin-api. Valores monetários são strings decimais.
 
+export type GoalProduct = 'poupanca' | 'cdb' | 'tesouro_selic'
+
+export type GoalRequest = {
+  initial_amount?: string
+  monthly_contribution?: string
+  months?: number
+  target_amount?: string
+  rates: {
+    selic_annual_percent?: string
+    tr_monthly_percent?: string
+    cdi_annual_percent?: string
+    cdb_percent_of_cdi?: string
+  }
+}
+
+export type GoalScenario = {
+  product: GoalProduct
+  monthly_rate_percent: string
+  target_reached: boolean | null
+  months: number | null
+  monthly_contribution: string
+  total_contributed: string | null
+  gross_balance: string | null
+  iof: string | null
+  income_tax: string | null
+  custody_fee: string | null
+  net_balance: string | null
+  net_gain: string | null
+  /** Do mês 1 em diante; saldo bruto. */
+  evolution: { month: number; contributed: string; gross_balance: string }[]
+}
+
+export type GoalResponse = {
+  rules_version: string
+  rules_consulted_on: string
+  solved_for: 'balance' | 'monthly_contribution' | 'months'
+  scenarios: GoalScenario[]
+  sources: { id: string; title: string; url: string }[]
+  assumptions: string[]
+  limitations: string[]
+}
+
 export type AmortizationSystem = 'sac' | 'price'
 
 export type FinancingRequest = {

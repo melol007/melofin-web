@@ -7,7 +7,12 @@ import type {
   RTCCheckResponse,
   ThreeWayResponse,
 } from '../types/api.ts'
-import type { FinancingRequest, FinancingResponse } from '../types/pf.ts'
+import type {
+  FinancingRequest,
+  FinancingResponse,
+  GoalRequest,
+  GoalResponse,
+} from '../types/pf.ts'
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
 const TIMEOUT_MS = 90_000 // cobre o cold start do Render
@@ -157,6 +162,12 @@ export const api = {
 
   financingPdf: (body: FinancingRequest, signal?: AbortSignal) =>
     postJson<Blob>('/api/v1/pf/financiamento/pdf', body, signal, 'pdf'),
+
+  goals: (body: GoalRequest, signal?: AbortSignal) =>
+    postJson<GoalResponse>('/api/v1/pf/metas', body, signal),
+
+  goalsPdf: (body: GoalRequest, signal?: AbortSignal) =>
+    postJson<Blob>('/api/v1/pf/metas/pdf', body, signal, 'pdf'),
 
   analyzeNFe: (file: File, signal?: AbortSignal) =>
     post<NFeAnalysisResponse>('/api/v1/fiscal/nfe/analyze', form({ file }), signal),

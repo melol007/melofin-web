@@ -13,6 +13,8 @@ const ENDPOINTS = [
   ['POST /api/v1/ap/three-way-match', 'AP Three-Way Match'],
   ['POST /api/v1/pf/financiamento', 'Simulador de financiamento'],
   ['POST /api/v1/pf/financiamento/pdf', 'Relatório em PDF da simulação'],
+  ['POST /api/v1/pf/metas', 'Planejador de metas'],
+  ['POST /api/v1/pf/metas/pdf', 'Relatório em PDF da meta'],
   ['GET /api/v1/market/quotes', 'Cotações de ações (demonstração); não usado pelo site'],
 ]
 
@@ -116,7 +118,7 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
       <ul>
         <li>5 MB por arquivo e 10 MB por envio.</li>
         <li>CSV e OFX: até 20.000 linhas ou lançamentos.</li>
-        <li>Financiamento: prazo de até 420 meses.</li>
+        <li>Financiamento: prazo de até 420 meses. Metas: até 600 meses.</li>
         <li>ZIP: até 100 arquivos, de 2 MB cada.</li>
         <li>Até 30 envios por minuto por pessoa, dentro de um limite total do serviço.</li>
       </ul>
@@ -151,6 +153,10 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
         <li>
           A simulação de financiamento não inclui seguros, tarifas, IOF ou correção do saldo, e não é
           o custo efetivo total (CET).
+        </li>
+        <li>
+          O planejador de metas usa as taxas que você informa, constantes. Não considera inflação,
+          risco de crédito, cobertura do FGC, preço de mercado nem come-cotas.
         </li>
         <li>
           As cotações podem ser fictícias, atrasadas ou estar indisponíveis, conforme indicado na

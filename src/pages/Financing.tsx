@@ -1,20 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { LineChart } from '../components/LineChart.tsx'
+import { PdfButton } from '../components/PdfButton.tsx'
 import { DataTable, SummaryCards } from '../components/Results.tsx'
 import { EmptyState, UploadStatus } from '../components/UploadStatus.tsx'
 import type { Status } from '../components/UploadStatus.tsx'
 import { api, ApiError } from '../lib/apiClient.ts'
-import { saveFile } from '../lib/download.ts'
 import { decimal, money, parseMoney, parseRate } from '../lib/format.ts'
 import type { AmortizationSystem, FinancingRequest, FinancingResponse } from '../types/pf.ts'
-import styles from './Financing.module.css'
+import styles from './PfTool.module.css'
 
 const MAX_TERM = 420
 const PAGE_SIZE = 24
-const SYSTEMS: Record<AmortizationSystem, { name: string; color: string; dashed?: boolean }> = {
+const SYSTEMS: Record<AmortizationSystem, { name: string; color: string; dash?: string }> = {
   sac: { name: 'SAC', color: '#008a6e' },
-  price: { name: 'Price', color: '#c2410c', dashed: true },
+  price: { name: 'Price', color: '#c2410c', dash: '6 4' },
 }
 
 const EMPTY = {
@@ -133,29 +133,6 @@ function Schedule({ result }: { result: FinancingResponse }) {
 }
 
 function Result({ result, request }: { result: FinancingResponse; request: FinancingRequest }) {
-  const [pdf, setPdf] = useState<'idle' | 'loading'>('idle')
-  const [pdfError, setPdfError] = useState('')
-  const pending = useRef<AbortController | null>(null)
-
-  useEffect(() => () => pending.current?.abort(), [])
-
-  async function download() {
-    const controller = new AbortController()
-    pending.current = controller
-    setPdf('loading')
-    setPdfError('')
-    try {
-      // A API recalcula a partir da mesma entrada; nada do que está na tela é enviado.
-      const file = await api.financingPdf(request, controller.signal)
-      if (controller.signal.aborted) return
-      saveFile(file, 'melofin-financiamento.pdf')
-    } catch (failure) {
-      if (controller.signal.aborted) return
-      setPdfError(failure instanceof ApiError ? failure.message : 'Não foi possível gerar o PDF.')
-    }
-    setPdf('idle')
-  }
-
   const series = result.results.map((r) => ({
     ...SYSTEMS[r.system],
     values: [Number(result.financed_amount), ...r.schedule.map((row) => Number(row.balance))],
@@ -201,12 +178,10 @@ function Result({ result, request }: { result: FinancingResponse; request: Finan
         </div>
       ))}
       <LineChart label="Saldo devedor" series={series} format={money} />
-      <div>
-        <button type="button" onClick={() => void download()} disabled={pdf === 'loading'}>
-          {pdf === 'loading' ? 'Gerando PDF…' : 'Baixar relatório em PDF'}
-        </button>
-        {pdfError && <p role="alert">{pdfError}</p>}
-      </div>
+      <PdfButton
+        load={(signal) => api.financingPdf(request, signal)}
+        filename="melofin-financiamento.pdf"
+      />
       <Schedule result={result} />
       <section aria-labelledby="limites">
         <h2 id="limites">Como foi calculado e limites</h2>
