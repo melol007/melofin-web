@@ -263,7 +263,7 @@ export function Home({ onNavigate }: Props) {
       </section>
 
       <section id="ferramentas" aria-labelledby="titulo-ferramentas">
-        <h2 id="titulo-ferramentas">Ferramentas</h2>
+        <h2 id="titulo-ferramentas">Ferramentas PJ</h2>
         <ul className={styles.tools}>
           {TOOLS.map((tool) => (
             <li key={tool.path} className={styles.card}>

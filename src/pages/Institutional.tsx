@@ -130,10 +130,15 @@ const PAGES: Record<InstitutionalPath, ReactNode> = {
         <li>Nada é pago, baixado, lançado em sistema ou transmitido a órgãos públicos.</li>
         <li>Não há validação de XSD, de assinatura ou de autorização na SEFAZ.</li>
         <li>
-          O catálogo RTC tem uma única regra, sobre o grupo IBSCBS, com vigência registrada até
-          31/12/2026. Não há cálculo de alíquotas ou créditos.
+          O catálogo RTC tem uma única regra, sobre o grupo IBSCBS, só para o regime normal (CRT
+          3), com revisão prevista até 30/06/2027. Essa data é uma revisão do catálogo, não um
+          prazo legal. Não há cálculo de alíquotas ou créditos.
         </li>
         <li>A conciliação e o AP Match são heurísticas, não calibradas com dados reais.</li>
+        <li>
+          No AP Match, nota de homologação não comprova título, e nota de ajuste, devolução, crédito
+          ou débito não é tratada como compra.
+        </li>
         <li>Sinais de auditoria, inclusive Benford, não provam erro nem fraude.</li>
         <li>
           As cotações podem ser fictícias, atrasadas ou estar indisponíveis, conforme indicado na

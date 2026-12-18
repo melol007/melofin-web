@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AppShell } from './components/AppShell.tsx'
+import { Breadcrumbs } from './components/Breadcrumbs.tsx'
 import { LinkedInToast } from './components/LinkedInToast.tsx'
 import { AuditLens } from './pages/AuditLens.tsx'
 import { FiscalXml } from './pages/FiscalXml.tsx'
@@ -8,7 +9,9 @@ import { Institutional } from './pages/Institutional.tsx'
 import type { InstitutionalPath } from './pages/Institutional.tsx'
 import { Reconciliation } from './pages/Reconciliation.tsx'
 import { RtcReadiness } from './pages/RtcReadiness.tsx'
+import { SegmentHome } from './pages/SegmentHome.tsx'
 import { ThreeWayMatch } from './pages/ThreeWayMatch.tsx'
+import { SEGMENTS, segmentOf } from './lib/segments.ts'
 
 const PAGES: Record<string, { title: string; summary: string }> = {
   '/': {
@@ -35,6 +38,9 @@ const PAGES: Record<string, { title: string; summary: string }> = {
     title: 'AP Three-Way Match',
     summary: 'Relação entre XML de compra, contas a pagar e extrato bancário.',
   },
+  '/pf': { title: 'Pessoa Física', summary: '' },
+  '/pj': { title: 'Pessoa Jurídica', summary: '' },
+  '/mercado': { title: 'Mercado', summary: '' },
   '/sobre': { title: 'Sobre', summary: '' },
   '/privacidade': { title: 'Privacidade', summary: '' },
   '/documentacao': { title: 'Documentação', summary: '' },
@@ -72,6 +78,14 @@ export default function App() {
   const page = Object.hasOwn(PAGES, path) ? PAGES[path] : undefined
   const title = page?.title ?? 'Página não encontrada'
 
+  const segment = segmentOf(path)
+  const hub = SEGMENTS.find((item) => item.path === path)
+  const trail = [
+    { path: '/', label: 'Início' },
+    ...(segment && !hub ? [{ path: segment.path, label: segment.name }] : []),
+    { path, label: title },
+  ]
+
   useEffect(() => {
     document.title = path === '/' ? 'MeloFin Tech' : `${title} · MeloFin Tech`
   }, [path, title])
@@ -80,8 +94,11 @@ export default function App() {
     <AppShell pathname={path} onNavigate={navigate}>
       {/* A key recria o contêiner a cada rota e reinicia a animação. */}
       <div key={path} className="page-enter">
+        {path !== '/' && page && <Breadcrumbs trail={trail} onNavigate={navigate} />}
         {path === '/' ? (
           <Home onNavigate={navigate} />
+        ) : hub ? (
+          <SegmentHome segment={hub} onNavigate={navigate} />
         ) : path === '/fiscal' ? (
           <FiscalXml onUsed={() => setUsedTool(true)} />
         ) : path === '/rtc' ? (

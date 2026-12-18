@@ -169,7 +169,13 @@ export type Settlement =
   | 'not_found'
   | 'not_checked'
 
+export type Notice = 'homologation_environment' | 'not_a_purchase'
+
 export type ThreeWayResponse = {
+  rules_version: string
+  matching_rules_version: string
+  /** Linhas do CSV tratadas como estorno. */
+  credit_lines: number[]
   sources: string[]
   documents: {
     index: number
@@ -191,6 +197,7 @@ export type ThreeWayResponse = {
     settlement: Settlement
     amount_difference: string | null
     payments: number[]
+    notices: Notice[]
   }[]
   payables: {
     line: number

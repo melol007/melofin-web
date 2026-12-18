@@ -29,6 +29,17 @@ const SETTLEMENTS: Record<Settlement, string> = {
   not_checked: 'Não conferido',
 }
 
+const NOTICES: Record<string, string> = {
+  homologation_environment: 'Nota de homologação: sem valor fiscal, não comprova o título',
+  not_a_purchase: 'Nota de ajuste, devolução ou crédito/débito: não tratada como compra',
+}
+
+// Rótulo curto para a tabela; o texto completo fica nas exceções.
+const SHORT_NOTICES: Record<string, string> = {
+  homologation_environment: 'Homologação',
+  not_a_purchase: 'Não é compra',
+}
+
 const ISSUES: Record<string, string> = {
   column_count_mismatch: 'Número de colunas diferente do cabeçalho',
   invalid_date: 'Data inválida',
@@ -72,11 +83,13 @@ function collect(result: Response) {
         ? (SETTLEMENTS[item.settlement] ?? item.settlement)
         : `Duplicada de ${name(item.duplicate_of)}`,
     payments: list(item.payments),
+    notices: (item.notices ?? []).map((code) => SHORT_NOTICES[code] ?? code).join(', '),
   }))
 
   const payables = result.payables.map((item) => ({
     ...item,
     status: SETTLEMENTS[item.settlement] ?? item.settlement,
+    note: result.credit_lines?.includes(item.line) ? 'Estorno' : '',
   }))
 
   const exceptions = [
@@ -90,6 +103,13 @@ function collect(result: Response) {
         name(doc.index),
         `${doc.parse_issues} campo(s)`,
       ]),
+    ...result.invoices.flatMap((item) =>
+      (item.notices ?? []).map((code) => [
+        'Aviso sobre a nota',
+        name(item.index),
+        NOTICES[code] ?? code,
+      ]),
+    ),
     ...result.payables_without_invoice.map((line) => ['Título sem nota', `CSV linha ${line}`, '']),
     ...result.ambiguous_payables.map((line) => [
       'Título com mais de uma nota possível',
@@ -130,16 +150,19 @@ function Result({ result }: { result: Response }) {
           i.name,
           i.settlement,
           `Total ${i.total}; fornecedor ${i.supplier}; documento ${i.document}; valor ${i.amount}; ` +
-            `vencimento ${i.due}; linhas ${i.lines}; pagamentos ${i.payments}`,
+            `vencimento ${i.due}; linhas ${i.lines}; pagamentos ${i.payments}` +
+            (i.notices && `; ${i.notices}`),
         ]),
         ...payables.map((p) => [
           'Título',
           `CSV linha ${p.line}`,
           p.status,
-          `${date(p.date)}; vencimento ${date(p.due_date)}; ${money(p.amount)}`,
+          `${date(p.date)}; vencimento ${date(p.due_date)}; ${money(p.amount)}` +
+            (p.note && `; ${p.note}`),
         ]),
         ...exceptions.map((e) => ['Exceção', e.where, e.type, e.detail]),
         ...result.limitations.map((text) => ['Limitação', text, '', '']),
+        ['Versão dos critérios', result.rules_version, '', ''],
       ],
     )
   }
@@ -173,6 +196,7 @@ function Result({ result }: { result: Response }) {
             { header: 'Valor', cell: (i) => i.amount },
             { header: 'Vencimento', cell: (i) => i.due },
             { header: 'Pagamento', cell: (i) => i.settlement },
+            { header: 'Avisos', cell: (i) => i.notices || '—' },
           ]}
         />
       )}
@@ -187,6 +211,7 @@ function Result({ result }: { result: Response }) {
             { header: 'Valor', cell: (p) => money(p.amount), numeric: true },
             { header: 'Pagamento', cell: (p) => p.status },
             { header: 'Extrato', cell: (p) => list(p.payments) },
+            { header: 'Observação', cell: (p) => p.note || '—' },
           ]}
         />
       )}
@@ -212,6 +237,10 @@ function Result({ result }: { result: Response }) {
             <li key={limitation}>{limitation}</li>
           ))}
         </ul>
+        <p>
+          Critérios da análise: {result.rules_version} · conciliação{' '}
+          {result.matching_rules_version}.
+        </p>
       </section>
     </div>
   )

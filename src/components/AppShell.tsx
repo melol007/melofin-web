@@ -1,16 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import { MeloFinLogo } from './MeloFinLogo.tsx'
+import { SEGMENTS, segmentOf } from '../lib/segments.ts'
 import styles from './AppShell.module.css'
 
-const NAV = [
-  { path: '/', label: 'Início' },
-  { path: '/fiscal', label: 'Fiscal XML' },
-  { path: '/rtc', label: 'RTC Readiness' },
-  { path: '/conciliacao', label: 'Conciliação' },
-  { path: '/auditoria', label: 'Audit Lens' },
-  { path: '/ap-match', label: 'AP Match' },
-]
+const PJ_TOOLS = SEGMENTS.find((segment) => segment.key === 'pj')!.tools
 
 const FOOTER_PAGES = [
   { path: '/sobre', label: 'Sobre' },
@@ -44,24 +38,30 @@ type Props = {
 }
 
 export function AppShell({ pathname, onNavigate, children }: Props) {
-  const [menuOpen, setMenuOpen] = useState(false)
+  const segment = segmentOf(pathname)
   const mainRef = useRef<HTMLElement>(null)
+  const toolsRef = useRef<HTMLUListElement>(null)
   const previousPath = useRef(pathname)
 
   // Na troca de página, leva o foco ao conteúdo (leitores de tela e teclado).
   useEffect(() => {
     if (previousPath.current === pathname) return
     previousPath.current = pathname
-    setMenuOpen(false)
     window.scrollTo(0, 0)
     mainRef.current?.focus({ preventScroll: true })
+  }, [pathname])
+
+  // Em telas estreitas a faixa de ferramentas rola: mantém a ativa visível.
+  useEffect(() => {
+    const list = toolsRef.current
+    const active = list?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (list && active) list.scrollLeft = active.offsetLeft - list.offsetLeft - 16
   }, [pathname])
 
   function go(event: MouseEvent<HTMLAnchorElement>, path: string) {
     // Ctrl/Cmd/Shift + clique continuam abrindo nova aba ou janela.
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    setMenuOpen(false)
     onNavigate(path)
   }
 
@@ -83,14 +83,30 @@ export function AppShell({ pathname, onNavigate, children }: Props) {
         Pular para o conteúdo
       </a>
 
-      <header
-        className={styles.header}
-        onKeyDown={(event) => event.key === 'Escape' && setMenuOpen(false)}
-      >
+      <header className={styles.header}>
         <div className={styles.bar}>
           <a className={styles.brand} href="/" onClick={(event) => go(event, '/')}>
             <MeloFinLogo height={24} />
           </a>
+          <nav aria-label="Contexto" className={styles.segments}>
+            <ul>
+              {SEGMENTS.map((item) => (
+                <li key={item.key}>
+                  <a
+                    href={item.path}
+                    aria-label={item.name}
+                    title={item.name}
+                    aria-current={
+                      pathname === item.path ? 'page' : segment === item ? 'true' : undefined
+                    }
+                    onClick={(event) => go(event, item.path)}
+                  >
+                    {item.short}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <div className={styles.social}>
             <a className={styles.skills} href={SKILLS_URL} aria-label="Claude Skills" {...external}>
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -118,35 +134,12 @@ export function AppShell({ pathname, onNavigate, children }: Props) {
               </svg>
             </a>
           </div>
-          <button
-            type="button"
-            className={styles.toggle}
-            aria-expanded={menuOpen}
-            aria-controls="menu-principal"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? 'Fechar' : 'Menu'}
-          </button>
-          <nav
-            id="menu-principal"
-            aria-label="Principal"
-            className={menuOpen ? `${styles.nav} ${styles.open}` : styles.nav}
-          >
-            <ul>
-              {NAV.map((item) => (
-                <li key={item.path}>
-                  <a
-                    href={item.path}
-                    aria-current={pathname === item.path ? 'page' : undefined}
-                    onClick={(event) => go(event, item.path)}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
         </div>
+        {segment && segment.tools.length > 0 && (
+          <nav aria-label={`Ferramentas ${segment.short}`} className={styles.nav}>
+            <ul ref={toolsRef}>{segment.tools.map(internal)}</ul>
+          </nav>
+        )}
       </header>
 
       <main id="conteudo" ref={mainRef} tabIndex={-1} className={styles.main}>
@@ -161,10 +154,8 @@ export function AppShell({ pathname, onNavigate, children }: Props) {
               <p>Laboratório de ferramentas para finanças, controladoria, auditoria e TaxTech.</p>
             </div>
             <nav aria-labelledby="rodape-ferramentas">
-              <h2 id="rodape-ferramentas">Ferramentas</h2>
-              <ul>
-                {NAV.slice(1).map(internal)}
-              </ul>
+              <h2 id="rodape-ferramentas">Ferramentas PJ</h2>
+              <ul>{PJ_TOOLS.map(internal)}</ul>
             </nav>
             <nav aria-labelledby="rodape-institucional">
               <h2 id="rodape-institucional">Institucional</h2>
