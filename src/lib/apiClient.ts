@@ -2,11 +2,11 @@ import type {
   ErrorResponse,
   JournalAnalysisResponse,
   NFeAnalysisResponse,
-  QuotesResponse,
   ReconciliationResponse,
   RTCCheckResponse,
   ThreeWayResponse,
 } from '../types/api.ts'
+import type { CurrenciesResponse, IndicatorsResponse, StocksResponse } from '../types/market.ts'
 import type {
   FinancingRequest,
   FinancingResponse,
@@ -163,8 +163,14 @@ export type ThreeWayOptions = CsvOptions & {
 }
 
 export const api = {
-  quotes: (signal?: AbortSignal) =>
-    request<QuotesResponse>('/api/v1/market/quotes', { method: 'GET' }, signal),
+  indicators: (signal?: AbortSignal) =>
+    request<IndicatorsResponse>('/api/v1/market/indicators', { method: 'GET' }, signal),
+
+  currencies: (signal?: AbortSignal) =>
+    request<CurrenciesResponse>('/api/v1/market/currencies', { method: 'GET' }, signal),
+
+  stocks: (signal?: AbortSignal) =>
+    request<StocksResponse>('/api/v1/market/stocks', { method: 'GET' }, signal),
 
   financing: (body: FinancingRequest, signal?: AbortSignal) =>
     postJson<FinancingResponse>('/api/v1/pf/financiamento', body, signal),

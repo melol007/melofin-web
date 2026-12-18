@@ -9,6 +9,7 @@ import { Goals } from './pages/Goals.tsx'
 import { Home } from './pages/Home.tsx'
 import { Institutional } from './pages/Institutional.tsx'
 import { Invoice } from './pages/Invoice.tsx'
+import { Market } from './pages/Market.tsx'
 import type { InstitutionalPath } from './pages/Institutional.tsx'
 import { Reconciliation } from './pages/Reconciliation.tsx'
 import { RtcReadiness } from './pages/RtcReadiness.tsx'
@@ -55,7 +56,7 @@ const PAGES: Record<string, { title: string; summary: string }> = {
     summary: 'Comparação entre SAC e Price, com saldo devedor e relatório em PDF.',
   },
   '/pj': { title: 'Pessoa Jurídica', summary: '' },
-  '/mercado': { title: 'Mercado', summary: '' },
+  '/mercado': { title: 'Mercado', summary: 'Indicadores e cotações com fonte e horário.' },
   '/sobre': { title: 'Sobre', summary: '' },
   '/privacidade': { title: 'Privacidade', summary: '' },
   '/documentacao': { title: 'Documentação', summary: '' },
@@ -112,6 +113,8 @@ export default function App() {
         {path !== '/' && page && <Breadcrumbs trail={trail} onNavigate={navigate} />}
         {path === '/' ? (
           <Home onNavigate={navigate} />
+        ) : path === '/mercado' ? (
+          <Market />
         ) : hub ? (
           <SegmentHome segment={hub} onNavigate={navigate} />
         ) : path === '/pf/financiamento' ? (

@@ -215,23 +215,3 @@ export type ThreeWayResponse = {
   incomplete: boolean
   limitations: string[]
 }
-
-// Cotações
-export type Quote = {
-  symbol: string
-  status: 'delayed' | 'stale' | 'unavailable' | 'demo'
-  price: string | null
-  change_percent: string | null
-  market_time: string | null
-  age_seconds: number | null
-}
-
-export type QuotesResponse = {
-  mode: 'live_feed' | 'demonstration'
-  source: string | null
-  currency: 'BRL'
-  cache_seconds: number
-  failure: 'rate_limited' | 'source_unavailable' | 'invalid_response' | null
-  quotes: Quote[]
-  notice: string
-}

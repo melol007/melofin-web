@@ -230,7 +230,7 @@ export function Home({ onNavigate }: Props) {
 
   return (
     <div className={styles.page}>
-      <MarketTicker />
+      <MarketTicker onNavigate={onNavigate} />
 
       <section className={styles.hero}>
         <div>

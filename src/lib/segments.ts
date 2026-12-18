@@ -89,7 +89,7 @@ export const SEGMENTS: Segment[] = [
     name: 'Mercado',
     intro: 'Indicadores e cotações, sempre com fonte e horário.',
     tools: [],
-    planned: ['Indicadores do Banco Central', 'Moedas e criptomoedas', 'Ações'],
+    planned: [],
   },
 ]
 
