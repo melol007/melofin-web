@@ -264,6 +264,17 @@ export function Home({ onNavigate }: Props) {
 
       <section id="ferramentas" aria-labelledby="titulo-ferramentas">
         <h2 id="titulo-ferramentas">Ferramentas PJ</h2>
+        <p>
+          Há também ferramentas para{' '}
+          <a href="/pf" onClick={(event) => go(event, '/pf')}>
+            Pessoa Física
+          </a>{' '}
+          e uma área de{' '}
+          <a href="/mercado" onClick={(event) => go(event, '/mercado')}>
+            Mercado
+          </a>
+          .
+        </p>
         <ul className={styles.tools}>
           {TOOLS.map((tool) => (
             <li key={tool.path} className={styles.card}>
