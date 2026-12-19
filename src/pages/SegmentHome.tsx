@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react'
+import { LearnBanner } from '../components/LearnBanner.tsx'
 import type { Segment } from '../lib/segments.ts'
 import styles from './SegmentHome.module.css'
 
@@ -53,6 +54,7 @@ export function SegmentHome({ segment, onNavigate }: Props) {
           </ul>
         </>
       )}
+      <LearnBanner onNavigate={onNavigate} />
     </>
   )
 }

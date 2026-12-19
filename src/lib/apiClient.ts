@@ -169,6 +169,9 @@ export type ThreeWayOptions = CsvOptions & {
 }
 
 export const api = {
+  learningGuide: (signal?: AbortSignal) =>
+    request<Blob>('/api/v1/educacao/guia-pdf', { method: 'GET' }, signal, 'pdf'),
+
   indicators: (signal?: AbortSignal) =>
     request<IndicatorsResponse>('/api/v1/market/indicators', { method: 'GET' }, signal),
 

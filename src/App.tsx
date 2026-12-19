@@ -9,6 +9,7 @@ import { Goals } from './pages/Goals.tsx'
 import { Home } from './pages/Home.tsx'
 import { Institutional } from './pages/Institutional.tsx'
 import { Invoice } from './pages/Invoice.tsx'
+import { Learn } from './pages/Learn.tsx'
 import { Market } from './pages/Market.tsx'
 import type { InstitutionalPath } from './pages/Institutional.tsx'
 import { Reconciliation } from './pages/Reconciliation.tsx'
@@ -57,6 +58,7 @@ const PAGES: Record<string, { title: string; summary: string }> = {
   },
   '/pj': { title: 'Pessoa Jurídica', summary: '' },
   '/mercado': { title: 'Mercado', summary: 'Câmbio, criptomoedas e indicadores.' },
+  '/aprender': { title: 'Aprenda a Investir', summary: '' },
   '/sobre': { title: 'Sobre', summary: '' },
   '/privacidade': { title: 'Privacidade', summary: '' },
   '/documentacao': { title: 'Documentação', summary: '' },
@@ -114,7 +116,9 @@ export default function App() {
         {path === '/' ? (
           <Home onNavigate={navigate} />
         ) : path === '/mercado' ? (
-          <Market />
+          <Market onNavigate={navigate} />
+        ) : path === '/aprender' ? (
+          <Learn onNavigate={navigate} />
         ) : hub ? (
           <SegmentHome segment={hub} onNavigate={navigate} />
         ) : path === '/pf/financiamento' ? (

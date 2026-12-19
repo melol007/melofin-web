@@ -12,7 +12,7 @@ export type Tool = {
 }
 
 export type Segment = {
-  key: 'pf' | 'pj' | 'mercado'
+  key: 'pf' | 'pj' | 'mercado' | 'aprender'
   path: string
   short: string
   name: string
@@ -121,6 +121,15 @@ export const SEGMENTS: Segment[] = [
     short: 'Mercado',
     name: 'Mercado',
     intro: 'Câmbio, criptomoedas e indicadores.',
+    tools: [],
+    planned: [],
+  },
+  {
+    key: 'aprender',
+    path: '/aprender',
+    short: 'Aprenda',
+    name: 'Aprenda a Investir',
+    intro: 'Os conceitos básicos, com exemplos e exercícios.',
     tools: [],
     planned: [],
   },

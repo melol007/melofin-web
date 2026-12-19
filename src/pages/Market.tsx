@@ -1,3 +1,4 @@
+import { LearnBanner } from '../components/LearnBanner.tsx'
 import { DataTable } from '../components/Results.tsx'
 import { ColdStartNotice, ErrorState } from '../components/UploadStatus.tsx'
 import { changeText, useMarket } from '../lib/market.ts'
@@ -55,13 +56,14 @@ function Group({ id, title }: { id: GroupKey; title: string }) {
   )
 }
 
-export function Market() {
+export function Market({ onNavigate }: { onNavigate: (path: string) => void }) {
   return (
     <>
       <h1>Mercado</h1>
       <p>Dados do Banco Central e da AwesomeAPI. Informativo, não é recomendação.</p>
       <Group id="currencies" title="Câmbio e cripto" />
       <Group id="indicators" title="Indicadores" />
+      <LearnBanner onNavigate={onNavigate} />
     </>
   )
 }
