@@ -140,9 +140,8 @@ const TOPICS: Topic[] = [
           <article>
             <h3>Objetivos de médio prazo</h3>
             <p>
-              <strong>CDB prefixado ou IPCA+, LCI e LCA.</strong> LCI e LCA são isentas de IR para
-              pessoa física, mas têm prazo de carência. Prefixados e IPCA+ podem render menos se
-              resgatados antes.
+              <strong>CDB prefixado ou IPCA+, LCI e LCA.</strong> LCI e LCA têm prazo de carência.
+              Prefixados e IPCA+ podem render menos se resgatados antes.
             </p>
           </article>
           <article>
@@ -159,6 +158,11 @@ const TOPICS: Topic[] = [
           Sobre o rendimento: 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima disso.
           Ações pagam 15% sobre o lucro, com isenção quando as vendas do mês somam até R$ 20 mil
           (day trade paga 20%). Lucro na venda de FIIs paga 20%.
+        </p>
+        <p>
+          LCI, LCA, CRI e CRA: os emitidos e integralizados até 31/12/2026 seguem isentos de IR
+          para pessoa física, mesmo se negociados depois. Os emitidos a partir de 01/01/2027 têm IR
+          retido de 5% sobre o rendimento (Lei 15.588/2026).
         </p>
       </>
     ),
@@ -257,10 +261,10 @@ const QUESTIONS = [
     why: 'A CVM regula o mercado de capitais. O FGC é uma garantia para depósitos e alguns títulos, e o IBGE mede a inflação.',
   },
   {
-    text: 'Por 1 ano, com o mesmo CDI: CDB a 100% do CDI ou LCI a 90% do CDI. Qual deixa mais dinheiro líquido?',
-    options: ['CDB, porque 100 é maior que 90', 'LCI, porque é isenta de IR', 'Os dois rendem igual'],
+    text: 'Por 1 ano, com o mesmo CDI: CDB a 100% do CDI ou LCI emitida em 2027 a 90% do CDI. Qual deixa mais dinheiro líquido?',
+    options: ['CDB, porque 100 é maior que 90', 'LCI, porque paga menos IR', 'Os dois rendem igual'],
     answer: 1,
-    why: 'Em 1 ano o CDB paga 17,5% de IR, então sobra o equivalente a 82,5% do CDI. A LCI entrega os 90% inteiros.',
+    why: 'Em 1 ano o CDB paga 17,5% de IR e sobra o equivalente a 82,5% do CDI. A LCI emitida em 2027 paga 5% e sobra 85,5%. A emitida até 2026 é isenta e entrega os 90%.',
   },
   {
     text: 'João tem R$ 300 mil em CDBs de um único banco, que quebra. Quanto o FGC garante?',
