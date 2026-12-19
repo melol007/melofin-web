@@ -217,6 +217,33 @@ const SKILLS = [
     command: '/melofin-irpf',
     example: 'Vou pagar ou receber este ano?',
   },
+  {
+    name: 'melofin-pf-advisor',
+    badge: 'Finanças Pessoais',
+    icon: 'M3 6h18v12H3zM3 10h18M7 15h4',
+    text: 'Organiza a fatura do cartão, compara financiamento SAC e Price e planeja metas. Os cálculos vêm da API e não são recomendação financeira.',
+    features: ['Fatura por categoria e renda', 'SAC x Price com amortização', 'Pede autorização antes de enviar dados'],
+    command: '/melofin-pf-advisor',
+    example: 'Analise minha fatura em CSV',
+  },
+  {
+    name: 'melofin-market-brief',
+    badge: 'Panorama de Mercado',
+    icon: 'M3 3v18h18M7 15l4-5 3 3 5-7',
+    text: 'Resume indicadores, ações, moedas e cripto informando fonte, data de referência e se o dado é real ou de demonstração.',
+    features: ['Selic, CDI, IPCA e TR', 'Não chama dado atrasado de tempo real', 'Sem recomendação de compra ou venda'],
+    command: '/melofin-market-brief',
+    example: 'Qual o CDI e o IPCA em 12 meses?',
+  },
+  {
+    name: 'melofin-invest-tutor',
+    badge: 'Educação em Investimentos',
+    icon: 'M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2zM4 19a2 2 0 0 1 2-2h13',
+    text: 'Ensina investimentos do zero, com exercícios comentados e o guia em PDF. Conteúdo educacional, não é recomendação.',
+    features: ['Selic, CDI, inflação e juro real', 'IR, IOF, CVM, B3 e FGC', 'Simulações didáticas'],
+    command: '/melofin-invest-tutor',
+    example: 'Explique juro real com um exercício',
+  },
 ]
 
 type Props = { onNavigate: (path: string) => void }
